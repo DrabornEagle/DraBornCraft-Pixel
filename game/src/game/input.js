@@ -1,0 +1,39 @@
+// Klavye + fare, dokunmatik ve oyun kolu tek arayüzde.
+import { h, isTouch, clamp } from '../core/util.js';
+export const KEYS = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], jump: ['Space'], sprint: ['ShiftLeft', 'ShiftRight'], dodge: ['KeyC', 'ControlLeft'], use: ['KeyF'], bag: ['KeyE', 'Tab'], map: ['KeyM'], mode: ['KeyV'], chat: ['KeyT', 'Enter'], drop: ['KeyQ'], view: ['F5', 'KeyG'], rotL: ['KeyZ'], rotR: ['KeyX'], pause: ['Escape', 'KeyP'], emote: ['KeyB'], craft: ['KeyR'], potion: ['KeyH'] };
+const rev = {}; for (const k in KEYS) for (const c of KEYS[k]) rev[c] = k;
+export class Input {
+  constructor(el, cfg) {
+    this.el = el; this.cfg = cfg; this.d = new Set(); this.p = new Set(); this.fire = false; this.fireP = false; this.altP = false; this.alt = false; this.lx = 0; this.ly = 0; this.mx = 0; this.my = 0; this.wheel = 0; this.num = 0; this.enabled = false; this.wantLock = false; this.stick = { x: 0, y: 0 }; this.touch = isTouch; this.point = null; this.off = []; this.gp = {};
+    const on = (t, e, f, o) => { t.addEventListener(e, f, o); this.off.push(() => t.removeEventListener(e, f, o)); };
+    on(window, 'keydown', (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const a = rev[e.code]; if (e.code === 'Tab' || e.code === 'F5' || e.code === 'Space') e.preventDefault(); if (e.repeat) return; if (a) { this.d.add(a); this.p.add(a); this.onKey?.(a, e); } if (/^Digit[1-9]$/.test(e.code)) this.num = +e.code[5]; });
+    on(window, 'keyup', (e) => { const a = rev[e.code]; if (a) this.d.delete(a); }); on(window, 'blur', () => { this.d.clear(); this.fire = this.alt = false; });
+    on(el, 'mousedown', (e) => { if (!this.enabled || this.touch) return; if (this.wantLock && document.pointerLockElement !== el) { this.lock(); if (!this.freeLook) return; } if (e.button === 0) { this.fire = true; this.fireP = true; } if (e.button === 2) { this.alt = true; this.altP = true; } if (e.button === 1) { this.p.add('pick'); e.preventDefault(); } });
+    on(window, 'mouseup', (e) => { if (e.button === 0) this.fire = false; if (e.button === 2) this.alt = false; }); on(el, 'contextmenu', (e) => e.preventDefault());
+    on(window, 'mousemove', (e) => { this.mx = e.clientX / innerWidth * 2 - 1; this.my = 1 - e.clientY / innerHeight * 2; if (document.pointerLockElement === el) { this.lx += clamp(e.movementX, -160, 160); this.ly += clamp(e.movementY, -160, 160); } });
+    on(el, 'wheel', (e) => { this.wheel += Math.sign(e.deltaY); }, { passive: true }); on(document, 'pointerlockchange', () => { const l = document.pointerLockElement === el; if (!l && this.locked && this.enabled && this.wantLock) this.onUnlock?.(); this.locked = l; });
+    if (this.touch) this.makeTouch();
+  }
+  lock() { try { const p = this.el.requestPointerLock?.({ unadjustedMovement: false }); p?.catch?.(() => { this.freeLook = true; }); } catch { this.freeLook = true; } }
+  unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
+  setEnabled(v) { this.enabled = v; if (!v) { this.d.clear(); this.p.clear(); this.fire = this.alt = this.fireP = this.altP = false; this.unlock(); this.stick.x = this.stick.y = 0; } if (this.pad) this.pad.style.display = v ? '' : 'none'; }
+  hit(a) { return this.p.delete(a); }
+  down(a) { return this.d.has(a); }
+  axes() { let x = (this.down('right') ? 1 : 0) - (this.down('left') ? 1 : 0) + this.stick.x + (this.gp.x || 0), y = (this.down('up') ? 1 : 0) - (this.down('down') ? 1 : 0) + this.stick.y + (this.gp.y || 0); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y]; }
+  end() { this.p.clear(); this.fireP = this.altP = false; this.lx = this.ly = 0; this.wheel = 0; this.num = 0; }
+  poll(dt) {
+    const g = navigator.getGamepads?.()[0]; if (!g) return; const dz = (v) => (Math.abs(v) < 0.18 ? 0 : v); this.gp.x = dz(g.axes[0]); this.gp.y = -dz(g.axes[1]); this.lx += dz(g.axes[2]) * dt * 900; this.ly += dz(g.axes[3]) * dt * 700; const m = { 0: 'jump', 1: 'dodge', 2: 'use', 3: 'bag', 6: 'alt', 7: 'fire', 8: 'map', 9: 'pause', 10: 'sprint', 12: 'mode' };
+    for (const i in m) { const b = g.buttons[i]?.pressed, was = this.gp[i]; const a = m[i]; if (b && !was) { if (a === 'fire') { this.fire = this.fireP = true; } else if (a === 'alt') this.altP = true; else { this.d.add(a); this.p.add(a); this.onKey?.(a); } } if (!b && was) { if (a === 'fire') this.fire = false; else this.d.delete(a); } this.gp[i] = b; } if (g.buttons[4]?.pressed && !this.gp.lb) this.wheel--; if (g.buttons[5]?.pressed && !this.gp.rb) this.wheel++; this.gp.lb = g.buttons[4]?.pressed; this.gp.rb = g.buttons[5]?.pressed;
+  }
+  makeTouch() {
+    const S = this.stick; const knob = h('i'), base = h('div.tp-stick', knob); const btn = (cls, act, label) => { const b = h('button.tp-b.' + cls, { 'aria-label': label }); const dn = (e) => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); navigator.vibrate?.(6); if (act === 'fire') { this.fire = this.fireP = true; this.fireBtn = true; } else if (act === 'alt') { this.altP = true; } else { this.d.add(act); this.p.add(act); this.onKey?.(act); } }; const up = (e) => { e.preventDefault(); b.classList.remove('on'); if (act === 'fire') { this.fire = false; this.fireBtn = false; } else this.d.delete(act); }; b.addEventListener('touchstart', dn, { passive: false }); b.addEventListener('touchend', up); b.addEventListener('touchcancel', up); return b; };
+    this.pad = h('div.touchpad', base, h('div.tp-right', btn('fire', 'fire', 'Vur, kaz'), btn('jump', 'jump', 'Zıpla'), btn('dodge', 'dodge', 'Yuvarlan'), btn('place', 'alt', 'Yerleştir, kullan'), btn('tmode', 'mode', 'Boyut değiştir'))); document.body.append(this.pad);
+    let sid = null, sx = 0, sy = 0, lid = null, lx = 0, ly = 0, lt = 0, moved = 0, hold = null; const el = this.el;
+    const start = (e) => { if (!this.enabled) return; e.preventDefault(); for (const t of e.changedTouches) { if (t.clientX < innerWidth * 0.42 && sid === null) { sid = t.identifier; sx = t.clientX; sy = t.clientY; base.style.left = sx + 'px'; base.style.top = sy + 'px'; base.classList.add('on'); } else if (lid === null) { lid = t.identifier; lx = t.clientX; ly = t.clientY; lt = performance.now(); moved = 0; this.setPoint(t); hold = setTimeout(() => { if (lid !== null && moved < 14) { this.fire = this.fireP = true; this.pointing = true; navigator.vibrate?.(10); } }, 240); } } };
+    const move = (e) => { if (!this.enabled) return; e.preventDefault(); for (const t of e.changedTouches) { if (t.identifier === sid) { let dx = t.clientX - sx, dy = t.clientY - sy; const L = Math.hypot(dx, dy), M = 54; if (L > M) { dx *= M / L; dy *= M / L; } knob.style.transform = `translate(${dx}px,${dy}px)`; S.x = Math.abs(dx) < 7 ? 0 : dx / M; S.y = Math.abs(dy) < 7 ? 0 : -dy / M; } if (t.identifier === lid) { const dx = t.clientX - lx, dy = t.clientY - ly; moved += Math.hypot(dx, dy); this.lx += dx * 2.1; this.ly += dy * 2.1; lx = t.clientX; ly = t.clientY; this.setPoint(t); } } };
+    const end = (e) => { for (const t of e.changedTouches) { if (t.identifier === sid) { sid = null; S.x = S.y = 0; knob.style.transform = ''; base.classList.remove('on'); } if (t.identifier === lid) { clearTimeout(hold); if (moved < 14 && performance.now() - lt < 240) { this.setPoint(t); this.tapP = true; } if (this.pointing) { this.fire = !!this.fireBtn; this.pointing = false; } lid = null; } } };
+    for (const [n, f] of [['touchstart', start], ['touchmove', move], ['touchend', end], ['touchcancel', end]]) { el.addEventListener(n, f, { passive: false }); this.off.push(() => el.removeEventListener(n, f)); }
+  }
+  setPoint(t) { this.mx = t.clientX / innerWidth * 2 - 1; this.my = 1 - t.clientY / innerHeight * 2; }
+  dispose() { this.off.forEach((f) => f()); this.pad?.remove(); }
+}

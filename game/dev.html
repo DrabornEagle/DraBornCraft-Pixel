@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { Engine } from './src/render/engine.js'; import { World } from './src/world/world.js'; import { loadPack } from './src/render/textures.js'; import { G } from './src/render/materials.js'; import { BIOMES } from './src/world/const.js'; import * as THREE from 'three';
+const Q=new URLSearchParams(location.search); const e=new Engine(document.getElementById('c'),Q.get('q')||'std'); const pack=Q.get('pack')||'base'; const p=await loadPack({albedo:`./packs/${pack}/albedo.png`,material:`./packs/${pack}/material.png`}); G.uAtlas.value=p.albedo; G.uMat.value=p.material;
+const w=new World(e,+(Q.get('seed')||5)); const realm=+(Q.get('realm')||0); if(realm) w.setRealm(realm); w.radius=+(Q.get('r')||6); e.day=+(Q.get('day')||.36);
+let P=w.gen.spawn(realm); const poi=Q.get('poi'); if(poi){ const q=w.gen.pois[realm].find(a=>a.id===poi); P={x:q.x+.5+ +(Q.get('dx')||0),y:q.y+1,z:q.z+.5+ +(Q.get('dz')||0)}; } if(Q.get('x')) P={x:+Q.get('x'),z:+Q.get('z'),y:0}; if(!P.y) P.y=w.gen.height(P.x,P.z)+1;
+const f=new THREE.Vector3(P.x,P.y+ +(Q.get('dy')||0),P.z); const m=Q.get('mode')||'d3'; e.rig.mode=m; e.rig.yaw=+(Q.get('yaw')||.6); e.rig.pitch=+(Q.get('pitch')||-.15); e.rig.wide=e.rig.wideT=+(Q.get('wide')||0); e.rig.target.copy(f); e.biome=BIOMES[w.gen.biome(P.x,P.z,realm)]; e.snapEnv();
+let t=performance.now(), fr=0; window.S={ready:false,w,e}; function loop(n){ const dt=Math.min(.05,(n-t)/1000); t=n; w.update(f.x,f.z); if(m==='d2'){ G.uClipZ.value=Math.floor(f.z)+1; w.updateSlice(Math.floor(f.z),f.x,f.y,true);} e.render(dt,f); fr++; S.fr=fr; S.ready=w.pending.size===0&&w.chunks.size>=Math.min(80,Math.PI*w.radius*w.radius*.9)&&w.reliefMesh; S.info=e.r.info.render; requestAnimationFrame(loop);} requestAnimationFrame(loop);
+</script>
