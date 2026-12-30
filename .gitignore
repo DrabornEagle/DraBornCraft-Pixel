@@ -1,5 +1,6 @@
 node_modules/
 dist/
+yayin/
 .wrangler/
 .dev.vars
 *.keystore
@@ -8,7 +9,7 @@ keystore.properties
 android/.gradle/
 android/build/
 android/app/build/
-android/app/src/main/assets/game/
+android/app/src/main/assets/
 android/local.properties
 .DS_Store
 *.log

@@ -2,6 +2,8 @@
 import { Emitter } from '../core/util.js';
 /* global __VERSION__, __BUILD__ */
 export const VERSION = __VERSION__, BUILD = __BUILD__; const N = () => globalThis.DBNative;
+/** Android'de uygulamanın kendi sürümü. Oyun paketi ondan bağımsız güncellenir. */
+export const appInfo = () => { try { return `, Android uygulaması ${JSON.parse(N().info()).app}`; } catch { return ''; } };
 class Updater extends Emitter {
   constructor() { super(); this.s = 'check'; this.k = 0; this.v = ''; this.native = !!N(); if (this.native) { globalThis.onNativeUpdate = (j) => { const m = typeof j === 'string' ? JSON.parse(j) : j; this.put(m.s, m.k ?? 0, m.v || ''); }; } }
   put(s, k = 0, v = '') { this.s = s; this.k = k; this.v = v; this.emit('change', this); }

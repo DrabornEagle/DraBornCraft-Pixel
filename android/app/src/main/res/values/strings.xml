@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DraBornCraft Pixel</string>
+    <string name="old_title">Görüntü motorunu güncelle</string>
+    <string name="old_text">Oyun, Android System WebView 105 ya da daha yenisini istiyor. Google Play\'den güncelledikten sonra oyunu yeniden aç.</string>
+    <string name="old_go">Güncelle</string>
+    <string name="old_try">Yine de dene</string>
+</resources>
