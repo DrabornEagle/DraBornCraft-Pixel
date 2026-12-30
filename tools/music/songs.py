@@ -1,7 +1,7 @@
 """DraBornCraft Pixel müzikleri. Ortak motif: üç boyutu anlatan, yükselen üç nota (D-A-D)."""
 import sys
 from concurrent.futures import ProcessPoolExecutor
-from engine import I, Track, export
+from engine import I, Track, export, finale
 
 A = 'D4:1 A4:1 D5:2 | F5:1.5 E5:.5 D5:1 C5:1 | C5:1.5 D5:.5 A4:2 | G4:1 A4:.5 C5:.5 G4:1 E4:1 | D4:1 A4:1 D5:2 | G5:1.5 F5:.5 D5:1 Bb4:1 | F5:1 E5:.5 D5:.5 C5:1 Bb4:1 | A4:3 C#5:1'
 AC = 'Dm Bb F C Dm Gm Bb A'
@@ -92,6 +92,7 @@ def yggrath():
     s = T.sec('Dm Dm Bb C Dm F Bb A').ost(i['strings'], '0 0 2 0 1 0 2 0 0 0 2 0 3 2 1 0', .25, 86, 50, gate=.6).pad(i['choir'], 86, 53, 77, 'far', n=4).bass(i['contra'], '0:0:.5 .5:0:.5 1:0:.5 1.5:0:.5 2:0:.5 2.5:0:.5 3:7:1', 92).mel(i['brass'], A.replace('A4:3 C#5:1', 'A4:4'), 96).mel(i['trumpet'], A.replace('A4:3 C#5:1', 'A4:4'), 88, pan=76).mel(i['strings'], A.replace('A4:3 C#5:1', 'A4:4'), 88, 12, pan=48)
     s.dr({'T': 'X.xxX.xxX.xxX.xx', 'M': '..x...x...x...x.', 'P': 'X...x...X...x.x.', 'c': 'X' + '.' * 31, 'S': '....X.......X..o', 'k': 'x.xx.xx.x.xx.xx.'}, .25, 94).boom(0, 8, 16, 24)
     T.sec('Dm Dm Bb A').ost(i['strings'], R, .25, 78, 50, gate=.6).bass(i['contra'], '0:0:.5 .75:0:.5 1.5:0:.5 2:0:1 3:7:1', 88).mel(i['horn'], 'D4:1 A4:1 D5:2 | A4:4 | F5:2 D5:2 | E5:4', 88).dr({'T': 'X..x..x.X.x.x.xx', 'M': '..x...x...x...x.', 'P': 'X.......X.......'}, .25, 88)
+    finale(T)
     export(T, OUT + 'boss_yggrath.mp3', loud=-14)
 
 
@@ -109,6 +110,7 @@ def sarhazar():
     s = T.sec(C + ' ' + C).ost(i['strings'], '0 0 1 0 2 0 1 0 2 0 1 0 2 1', .5, 84, 52, gate=.6).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:0:1 4:0:1 5:7:1 6:0:1', 92).pad(i['choir'], 82, 52, 76, 'far', n=4).mel(i['brass'], M2 + ' ' + M2, 94).mel(i['strings'], M2 + ' ' + M2, 86, 12).ost(i['dulcimer'], '0 1 2 0 1 2 3 2 1 2 0 1 2 1', .5, 60, 64, 'lead', pan=36)
     s.dr({'T': 'X.x.X.x.X.x.xx', 'M': '..x...x...x..x', 'P': 'X...X...X..x..', 'c': 'X' + '.' * 27, 'S': '....X.......X.', 'b': 'x..xx.x.x.x.xx', 'j': 'x.x.x.x.x.x.x.'}, .5, 92).boom(0, 14, 28, 42)
     T.sec('E F').ost(i['dulcimer'], '0 1 2 0 1 2 3 2 1 2 0 1 2 1', .5, 72, 52, 'lead', pan=44).bass(i['contra'], '0:0:1.5 2:0:1.5 4:0:1 5:7:1 6:0:1', 86).dr(g, .5, 80).mel(i['shanai'], 'E5:7 | F5:4 E5:3', 64)
+    finale(T)
     export(T, OUT + 'boss_sarhazar.mp3', loud=-14)
 
 
@@ -124,6 +126,7 @@ def vhalgrim():
     s = T.sec(C).ost(i['strings'], '0 1 2 3 2 1', .5, 84, 47, gate=.7).pad(i['choir'], 88, 54, 78, 'far', n=4).ost(i['glock'], '4 . 3 . 5 .', .5, 52, 71, 'lead', pan=86).bass(i['contra'], '0:0:.5 .5:0:.5 1:7:1 2:7:1', 92).bass(i['trombone'], '0:12:3', 76, bus='orch').mel(i['brass'], M, 92).mel(i['strings'], M, 92, 12, pan=50).mel(i['trumpet'], M, 82, harm=1, pan=78)
     s.dr({'T': 'X.xxx.X.xxxx', 'M': '..x...x...x.', 'P': 'X...x.X...x.', 'c': 'X' + '.' * 23, 'S': '....X.....X.', 's': 'xoxoxoxoxoxo'}, .5, 92).boom(0, 12, 24, 36)
     T.sec('Bm Bm G F#').ost(i['celesta'], k, .5, 60, 71, 'lead', pan=86).pad(i['strings'], 62, 47, 71).bass(i['contra'], '0:0:3', 78).dr({'P': 'X.....', 'T': 'x...x.'}, .5, 76).wind(2, 1500)
+    finale(T)
     export(T, OUT + 'boss_vhalgrim.mp3', loud=-14, rev=3.2)
 
 
@@ -139,6 +142,7 @@ def morvenna():
     s = T.sec(C).ost(i['strings'], '0 2 1 2 0 2 1 2 3 2', .5, 82, 49, gate=.6).pad(i['organ'], 60, 49, 73, 'orch', n=4).pad(i['choir'], 86, 54, 78, 'far', n=4).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:7:1 4:0:1', 92).bass(i['tuba'], '0:12:3 3:12:2', 74).mel(i['brass'], M, 92).mel(i['strings'], M, 90, 12, pan=48).mel(i['trumpet'], M, 78, harm=1, pan=78)
     s.dr({'T': 'X.xx.xX.xx', 'M': '..x..x..x.', 'P': 'X..x..X...', 'c': 'X' + '.' * 19, 'S': '....X...X.', 'k': 'x..x..x.xx'}, .5, 90).boom(0, 10, 20, 30)
     T.sec('C#m A G#').ost(i['marimba'], st, .5, 66, 49, 'lead', pan=44).bass(i['contra'], '0:0:2 3:7:1 4:0:1', 76).pad(i['ooh'], 52, 56, 73, 'far').dr({'w': 'x..o..x.o.', 'T': 'X.....x...'}, .5, 70)
+    finale(T)
     export(T, OUT + 'boss_morvenna.mp3', loud=-14)
 
 
@@ -156,6 +160,7 @@ def ignarok():
     s = T.sec(C).ost(i['strings'], '0 0 1 0 2 0 1 0 3 0 2 0 1 0 2 0', .25, 86, 48, gate=.6).ost(i['dist'], '0 0 . 0 0 . 0 0 . 0 0 . 0 . 1 .', .25, 76, 36, 'orch', gate=1.2, pan=30).ost(i['overdrive'], '0 0 . 0 0 . 0 0 . 0 0 . 0 . 1 .', .25, 72, 36, 'orch', gate=1.2, pan=98).pad(i['choir'], 90, 51, 77, 'far', n=4).bass(i['bass'], '0:0:.5 .75:0:.5 1.5:0:.5 2.25:0:.5 3:0:.5 3.5:7:.5', 96)
     s.mel(i['brass'], M, 98).mel(i['trumpet'], M, 92, pan=78).mel(i['trombone'], M, 88, -12).mel(i['strings'], M, 88, 12, pan=48).dr({'B': 'XxX.x.X.XxX.x.X.', 'S': '....X.......X.oo', 'T': 'X.xxX.xxX.xxX.xx', 'l': 'x...x...x...x...', 'c': 'X' + '.' * 15, 'P': 'X...x...X...x...'}, .25, 96).boom(0, 4, 8, 12, 16, 20, 24, 28)
     T.sec('C5 C5 Ab5 G5').ost(i['dist'], rf, .25, 72, 36, 'orch', gate=1.6, pan=30).ost(i['overdrive'], rf, .25, 70, 36, 'orch', gate=1.6, pan=98).bass(i['bass'], '0:0:.7 .75:0:.7 1.5:0:.5 2:0:1 3:0:1', 90).dr({'B': 'X..x..x.X..x....', 'S': '........X.......', 'T': 'X.......X.....xx', 'l': '....x.......x...'}, .25, 92).boom(0, 8)
+    finale(T)
     export(T, OUT + 'boss_ignarok.mp3', {'orch': .8}, loud=-14)
 
 
@@ -171,6 +176,7 @@ def nyxaal():
     s = T.sec(C).ost(i['strings'], '0 0 1 0 0 2 0 0 0 0 1 0 0 2 3 2', .25, 84, 54, gate=.6, acc=ac).pad(i['choir'], 88, 52, 77, 'far', n=4).pad(i['organ'], 52, 47, 71, 'orch').bass(i['contra'], '0:0:.5 .75:0:.5 1.5:0:.5 2:0:.5 2.75:0:.5 3.5:0:.5', 94).mel(i['brass'], M, 96, harm=1).mel(i['trumpet'], M, 86, pan=78).mel(i['strings'], M, 90, 12, pan=48)
     s.dr({'T': 'X..X..x.X..X..xx', 'M': '..x..x..x.x..x.x', 'P': 'X..x..x.X..x..x.', 'c': 'X' + '.' * 31, 'S': '....X.......X...', 'k': 'x.xx.xx.x.xx.xx.'}, .25, 92).boom(0, 8, 16, 24)
     T.sec('F#5 G5 F#5 F#5').ost(i['strings'], '0 0 0 1 0 0 1 0 0 0 0 1 0 0 1 1', .25, 66, 42, gate=.6, acc=ac).bass(i['contra'], '0:0:.7 .75:0:.7 1.5:0:.5 2:0:2', 84).dr({'T': 'X..x..x.X..x..x.', 'w': '......x.......xx'}, .25, 80)
+    finale(T)
     export(T, OUT + 'boss_nyxaal.mp3', loud=-14)
 
 
@@ -191,6 +197,7 @@ def oktaron():
     s = T.sec(C).ost(i['strings'], '0 0 1 0 2 0 1 0 0 0 2 0 3 2 1 0', .25, 84, 57, gate=.6).ost(i['marimba'], '0 1 2 3 2 1', .5, 62, 57, 'orch', pan=40).mel(i['square'], M, 60, 12, pan=84).pad(i['choir'], 88, 55, 78, 'far', n=4).bass(i['contra'], '0:0:.5 .5:0:.5 1:0:.5 1.5:0:.5 2:0:.5 2.5:0:.5 3:7:1', 94).bass(i['saw'], '0:12:.4 .5:12:.4 1:12:.4 1.5:12:.4 2:12:.4 2.5:12:.4 3:12:.4 3.5:19:.4', 54, 33, 'orch').mel(i['brass'], M, 94).mel(i['trumpet'], M, 88, pan=76).mel(i['strings'], M, 90, 12, pan=50)
     s.dr({'T': 'X.xxX.xxX.xxX.xx', 'B': 'X...X...X...X...', 'M': '..x...x...x...x.', 'P': 'X...x...X...x.x.', 'c': 'X' + '.' * 31, 'S': '....X.......X.oo', 'h': 'x.x.x.x.x.x.x.x.'}, .25, 92).boom(0, 8, 16, 24)
     s = T.sec(C).ost(i['strings'], '0 1 2 3', .25, 80, 57, gate=.6).pad(i['choir'], 82, 55, 78, 'far', n=4, swell=-14).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:7:1', 88).mel(i['horn'], M, 86, harm=1).mel(i['vibes'], M, 74, 12).dr({'T': 'X..x..x.X.x.x.xx', 'P': 'X...x...X...x...', 'S': '....X.......X...', 's': 'xoxoxoxoxoxoxoxo'}, .25, 86).boom(0, 16)
+    finale(T)
     export(T, OUT + 'boss_oktaron.mp3', loud=-14)
 
 
@@ -212,6 +219,7 @@ def umbrax():
     s = T.sec('Dm Bb F C Dm Gm Bb A').ost(i['strings'], '0 0 1 0 2 0 1 0 3 0 2 0 1 0 2 0', .25, 88, 50, gate=.6).pad(i['choir'], 96, 53, 79, 'far', n=4).pad(i['organ'], 56, 45, 72, 'orch').bass(i['contra'], '0:0:.5 .5:0:.5 1:0:.5 1.5:0:.5 2:0:.5 2.5:0:.5 3:7:1', 96).bass(i['tuba'], '0:12:2 2:12:2', 82).mel(i['brass'], M, 98).mel(i['trumpet'], M, 92, pan=78).mel(i['strings'], M, 92, 12, pan=48).mel(i['horn'], M, 86, harm=1).dr(d, .25, 94).boom(0, 4, 8, 12, 16, 20, 24, 28)
     s = T.sec('F C Dm Bb F C Gm A').ost(i['strings'], '0 0 1 0 2 0 1 0 3 0 2 0 1 0 2 0', .25, 88, 53, gate=.6).pad(i['choir'], 96, 53, 79, 'far', n=4).bass(i['contra'], '0:0:.5 .5:0:.5 1:0:.5 1.5:0:.5 2:0:.5 2.5:0:.5 3:7:1', 96).bass(i['trombone'], '0:12:4', 80, bus='orch').mel(i['brass'], B, 98).mel(i['trumpet'], B, 90, pan=78).mel(i['strings'], B, 92, 12, pan=48).dr(d, .25, 94).boom(0, 4, 8, 12, 16, 20, 24, 28)
     T.sec('Dm Eb Dm A').ost(i['strings'], '0 0 0 1 0 0 2 0 0 0 1 0 2 1 0 1', .25, 80, 50, gate=.6).bass(i['contra'], '0:0:.5 .5:0:.5 1:0:.5 1.5:0:.5 2:0:.5 2.5:0:.5 3:1:.5 3.5:0:.5', 92).mel(i['trombone'], INV, 92).mel(i['tuba'], INV, 88, -12, 'low').dr({'T': 'X..x..x.X.x.x.xx', 'P': 'X.......X.......', 'M': '..x...x...x...x.'}, .25, 90).boom(0, 8)
+    finale(T)
     export(T, OUT + 'boss_umbrax.mp3', loud=-13.5, rev=3)
 
 
@@ -230,6 +238,7 @@ def gulyabani():
     s = T.sec(C2).ost(i['strings'], '0 0 1 0 2 0 1 2 1', 1, 84, 55, gate=.6).pad(i['choir'], 86, 53, 77, 'far', n=2).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:0:1 4:0:1 5:0:1 6:7:1 7:7:1 8:0:1', 92).bass(i['tuba'], '0:12:4 6:12:3', 74).mel(i['brass'], M2, 94).mel(i['trumpet'], M2, 84, pan=78).mel(i['clarinet'], M2, 84, 12, pan=46).ost(i['dulcimer'], '3 2 1 2 3 4 3 2 1', 1, 58, 67, 'lead', pan=40)
     s.dr({'T': 'X.xxX.xxx', 'M': '..x...x.x', 'P': 'X...X.X..', 'c': 'X' + '.' * 17, 'S': '....X...x', 'j': 'x.x.x.x.x', 'b': 'x..xx.x.x'}, 1, 90).boom(0, 18, 36, 54)
     T.sec('Gm Eb D Gm').ost(i['dulcimer'], '0 1 2 1 3 2 1 2 1', 1, 70, 55, 'lead', pan=42).bass(i['contra'], '0:0:2 2:0:1 4:0:2 6:7:1 8:0:1', 86).mel(i['clarinet'], 'D5:4 G4:5 | Bb4:4 G4:5 | A4:4 F#4:5 | G4:9', 80).dr(k, 1, 80)
+    finale(T)
     export(T, OUT + 'boss_gulyabani.mp3', loud=-14)
 
 
@@ -248,6 +257,7 @@ def sahmeran():
     s = T.sec(C2).ost(i['strings'], '0 0 1 0 1 2 0 2 1 0', 1, 84, 50, gate=.6).pad(i['choir'], 86, 54, 78, 'far', n=2).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:0:1 4:0:1 5:0:1 6:0:1 7:7:1 8:7:1 9:0:1', 92).bass(i['trombone'], '0:12:5 5:12:5', 76, bus='orch').mel(i['brass'], M2, 92).mel(i['strings'], M2, 92, pan=52).mel(i['shanai'], M2, 58, pan=80).ost(i['sitar'], '3 2 1 2 1 3 2 1 2 1', 1, 58, 62, 'lead', pan=38)
     s.dr({'T': 'X.x..X.xx.', 'M': '..x.x..x.x', 'P': 'X....X.x..', 'c': 'X' + '.' * 19, 'S': '.....X...x', 'b': 'X..x.x.x.x', 'g': '..x..x..xx', 'j': 'x.x..x.x..'}, 1, 90).boom(0, 20, 40, 60)
     T.sec('D Eb Cm D').ost(i['sitar'], '0 1 2 1 2 0 1 2 1 0', 1, 66, 50, 'lead', pan=42).bass(i['contra'], '0:0:2 2:0:2 5:0:2 7:7:3', 84).mel(i['shaku'], 'D5:5 F#5:5 | G5:5 Eb5:5 | C5:5 Eb5:5 | D5:10', 78).dr(k, 1, 78)
+    finale(T)
     export(T, OUT + 'boss_sahmeran.mp3', loud=-14, rev=2.8)
 
 
@@ -264,6 +274,7 @@ def tengiz():
     s = T.sec(C).ost(i['strings'], '0 1 2 3 2 1', 1, 86, 47, gate=.7).pad(i['choir'], 92, 52, 79, 'far', n=2).pad(i['organ'], 48, 45, 71, 'orch').bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:7:1 4:7:1 5:0:1', 94).bass(i['trombone'], '0:12:6', 78, bus='orch').mel(i['brass'], M, 96).mel(i['trumpet'], M, 88, pan=78).mel(i['strings'], M, 92, 12, pan=48).mel(i['horn'], M, 86, harm=1)
     s.dr({'T': 'X.xX.x', 'M': '..x..x', 'P': 'X..X.x', 'c': 'X' + '.' * 23, 'S': '...X..', 's': 'xoxxox', 'B': 'X..X..'}, 1, 92).boom(0, 12, 24, 36, 48, 60, 72, 84)
     T.sec('Em C Am B').ost(i['strings'], w, 1, 74, 47, gate=.75).bass(i['contra'], '0:0:3 3:7:3', 84).mel(i['horn'], 'E4:3 B4:3 | G4:3 E4:3 | A4:3 C5:3 | B4:6', 86).dr({'T': 'X..x.x', 'P': 'X.....'}, 1, 82).wind(2.2, 520)
+    finale(T)
     export(T, OUT + 'boss_tengiz.mp3', loud=-14, rev=3.2)
 
 

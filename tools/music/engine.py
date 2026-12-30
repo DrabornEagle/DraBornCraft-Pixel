@@ -10,7 +10,7 @@ PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
 QUAL = {'': (0, 4, 7), 'm': (0, 3, 7), 'dim': (0, 3, 6), 'aug': (0, 4, 8), 'sus4': (0, 5, 7), 'sus2': (0, 2, 7), '5': (0, 7, 12), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), 'add9': (0, 4, 7, 14), 'madd9': (0, 3, 7, 14), 'm6': (0, 3, 7, 9)}
 # GM ses adları
 I = dict(piano=0, epiano=4, celesta=8, glock=9, musicbox=10, vibes=11, marimba=12, xylo=13, bells=14, dulcimer=15, organ=19, reed=20, nylon=24, steel=25, overdrive=29, dist=30, bass=33, violin=40, viola=41, cello=42, contra=43, trem=44, pizz=45, harp=46, timp=47, strings=48, slow=49, synstr=50, choir=52, ooh=53, synvox=54, hit=55, trumpet=56, trombone=57, tuba=58, horn=60, brass=61, oboe=68, english=69, bassoon=70, clarinet=71, piccolo=72, flute=73, recorder=74, pan=75, shaku=77, ocarina=79, square=80, saw=81, pad=88, warm=89, poly=90, choirpad=91, bowed=92, metal=93, halo=94, sweep=95, crystal=98, atmos=99, goblin=101, echo=102, sitar=104, koto=107, shami=106, kalimba=108, shanai=111, taiko=116, tom=117, rev=119)
-BUS = {'lead': 0.28, 'orch': 0.34, 'low': 0.14, 'perc': 0.2, 'far': 0.6}
+BUS = {'lead': 0.28, 'orch': 0.34, 'low': 0.14, 'perc': 0.2, 'far': 0.6, 'epic': 0.5}
 
 
 def pc(s):
@@ -39,6 +39,8 @@ class Track:
         self.name, self.bpm, self.bar, self.t = name, bpm, bar, 0.0
         self.n = {}
         self.fx = []
+        self.secs = []
+        self.big = False
         self.r = random.Random(seed)
         self.tempo = [(0.0, bpm)]
 
@@ -67,6 +69,7 @@ class Sec:
         self.T, self.ch, self.cb, self.t0 = tr, ch, cb, tr.t
         self.len = len(ch) * cb
         tr.t += self.len
+        tr.secs.append(self)
 
     def pad(self, prog, v=62, lo=48, hi=72, bus='orch', n=3, pan=64, swell=0, dbl=False, hold=1.0):
         prev = None
@@ -191,11 +194,72 @@ class Sec:
         self.T.fx.append(('wind', self.t0, g, self.len, f))
         return self
 
+    def epic(self, lv=2):
+        """Destan katmanı: 1 pes koro ve bakır patlaması, 2 dolu koro ve kornolar, 3 final"""
+        n = len(self.ch)
+        for k, (r, q, b) in enumerate(self.ch):
+            t = self.t0 + k * self.cb
+            if k % (4 if lv < 3 else 2) == 0:
+                self.T.fx.append(('braam', t, (0.55, 0.7, 0.9)[lv - 1], 24 + (b - 24) % 12, min(self.cb, 4) if lv < 3 else self.cb))
+            lo = 43 + (r - 43) % 12
+            tones = [lo, lo + (q[2] % 12)] if lv == 1 else [lo, lo + q[1] % 12 + 12, lo + (q[2] % 12), lo + 12]
+            if lv == 3:
+                tones.append(lo + 24)
+            self.T.fx.append(('vox', t, (0.5, 0.62, 0.85)[lv - 1], self.cb, tones, lv > 1))
+            for p in tones[:3]:
+                self.T.add('epic', I['choir'], t, self.cb * 1.03, p, 58 + lv * 9, 64)
+            if lv > 1:
+                for p, pan in ((lo, 44), (lo + q[2] % 12, 84)):
+                    self.T.add('epic', I['horn'], t, self.cb * 0.98, p, 70 + lv * 6, pan)
+                self.T.add('epic', I['trem'], t, self.cb * 1.02, lo + 24 + q[1] % 12, 50 + lv * 6 + 10 * k / n, 30)
+        return self
+
     def heart(self, every=2, g=0.8):
         for i in range(int(self.len / every)):
             self.T.fx.append(('boom', self.t0 + i * every, g))
             self.T.fx.append(('boom', self.t0 + i * every + 0.42, g * 0.6))
         return self
+
+
+DRUMS = (I['taiko'], I['tom'])
+
+
+def finale(T, lift=3):
+    """Boss parçasını destana çevirir: katmanları ekler, kapanıştan önce son doruğu daha yüksek tondan bir kez daha çalar."""
+    T.big = True
+    S = T.secs
+    full = [s for s in S[1:-1] if any(s.t0 - .01 <= n[0] < s.t0 + s.len - .01 for n in T.n.get('lead', []) if n[4] == I['brass'])]
+    last, out = full[-1], S[-1]
+    bridge = last.cb * 2
+    add, at = bridge + last.len, out.t0
+    src = [(b, n) for b, l in T.n.items() for n in l if last.t0 - .05 <= n[0] < last.t0 + last.len - .05]
+    fx = [f for f in T.fx if last.t0 - .01 <= f[1] < last.t0 + last.len - .01]
+    for b in T.n:
+        T.n[b] = [(n[0] + add, *n[1:]) if n[0] >= at - .05 else n for n in T.n[b]]
+    T.fx = [(f[0], f[1] + add, *f[2:]) if f[1] >= at - .01 else f for f in T.fx]
+    T.tempo = [(t + add, q) if t >= at and t > 0 else (t, q) for t, q in T.tempo]
+    out.t0 += add
+    T.t += add
+    end = T.t
+    r = (last.ch[0][0] + lift + 7) % 12
+    T.t = at
+    br = Sec(T, [(r, QUAL['sus4'], r), (r, QUAL[''], r)], last.cb)
+    br.pad(I['trem'], 60, 50, 76, swell=34).pad(I['choir'], 70, 55, 77, 'far', swell=20).bass(I['contra'], '0:0:9', 84).roll(bridge * .9, 18, 116, 'P').roll(last.cb, 24, 112, 'S').rise(bridge, 1.5).boom(0)
+    top = Sec(T, [((c + lift) % 12, q, (b + lift) % 12) for c, q, b in last.ch], last.cb)
+    d = top.t0 - last.t0
+    for b, (t, dur, p, v, prog, pan, drum) in src:
+        if not drum and prog not in DRUMS:
+            p += lift
+            if p > 98:
+                p -= 12
+        T.n[b].append((t + d, dur, p, v + 3, prog, pan, drum))
+    T.fx += [(f[0], f[1] + d, *f[2:]) for f in fx]
+    T.t = end
+    S[0].epic(1)
+    for s in full:
+        s.epic(2)
+    top.epic(3)
+    out.epic(1)
 
 
 def midi(tr, notes, path):
@@ -259,15 +323,73 @@ def eq(x, lo=None, hi=None):
     return x
 
 
+def braam(m, sec, seed=0):
+    """Derin bakır patlaması: açılıp kapanan harmonikler"""
+    n = int((sec + 1.1) * SR)
+    t = np.arange(n) / SR
+    g = np.random.default_rng(seed)
+    fc = 160 + 1500 * np.minimum(1, t / 0.16) * np.exp(-t * 1.5 / max(.8, sec)) 
+    e = np.minimum(1, t / 0.05) * np.where(t < sec, 1, np.exp(-(t - sec) * 5)) * np.exp(-t * .45)
+    o = np.zeros((n, 2))
+    f0 = 440 * 2 ** ((m - 69) / 12)
+    for f, a, side in ((f0, 1, 0), (f0 * 1.004, .8, 1), (f0 * 2 * .997, .7, 0), (f0 * 2 * 1.003, .7, 1), (f0 * 2.997, .4, 0), (f0 * 4.01, .35, 1)):
+        ph = g.uniform(0, 6)
+        for k in range(1, int(2600 / f) + 1):
+            o[:, side] += a / k * np.exp(-k * f / fc) * np.sin(2 * np.pi * k * f * t + ph * k)
+    o = o + o[:, ::-1] * .45
+    return np.tanh(o * 1.3) * e[:, None] * .24
+
+
+def vox(ps, sec, bright, seed=0):
+    """Çok sesli insan korosu: her sese dört şarkıcı, titreşim ve ünlü rezonansları"""
+    n = int((sec + .5) * SR)
+    t = np.arange(n) / SR
+    g = np.random.default_rng(seed)
+    F = ((720, 130, 1), (1180, 170, .6), (2650, 260, .32), (3350, 320, .2)) if bright else ((430, 110, 1), (820, 150, .5), (2500, 260, .14))
+    o = np.zeros((n, 2))
+    for p in ps:
+        for v in range(4):
+            f = 440 * 2 ** ((p - 69) / 12) * 2 ** (g.normal(0, 7) / 1200)
+            vib = .0065 * np.sin(2 * np.pi * g.uniform(4.7, 5.9) * t + g.uniform(0, 6)) * np.minimum(1, t / .5)
+            ph = 2 * np.pi * np.cumsum(f * (1 + vib)) / SR
+            y = np.zeros(n)
+            for k in range(1, int(4200 / f) + 1):
+                a = sum(w / (1 + ((k * f - c) / b) ** 2) for c, b, w in F) + .03
+                y += a / k ** .35 * np.sin(k * ph + g.uniform(0, 6))
+            d = g.uniform(0, .05)
+            y *= np.clip((t - d) / .13, 0, 1) * np.where(t < sec, 1, np.exp(-(t - sec) * 9))
+            w = g.uniform(.15, .85)
+            o[:, 0] += y * (1 - w)
+            o[:, 1] += y * w
+    return o * .12 / len(ps) ** .5
+
+
+def warband(g):
+    """Beş davulcunun aynı anda vurduğu büyük davul"""
+    n = int(1.5 * SR)
+    t = np.arange(n) / SR
+    o = np.zeros((n, 2))
+    for _ in range(5):
+        d, f, w = int(g.uniform(0, .016) * SR), g.uniform(50, 66), g.uniform(.1, .9)
+        y = np.sin(2 * np.pi * (f * t + f * 1.1 * (1 - np.exp(-t * 30)) / 30)) * np.exp(-t * g.uniform(4.5, 6.5))
+        y += .35 * np.sin(2 * np.pi * f * 1.59 * t) * np.exp(-t * 11) + eq(g.standard_normal(n), 300, 2600) * np.exp(-t * 55) * .7
+        y = np.concatenate([np.zeros(d), y[:n - d]])
+        o[:, 0] += y * (1 - w)
+        o[:, 1] += y * w
+    return np.tanh(o * .8) * .34
+
+
 def export(tr, out, gains=None, rev=2.6, tail=2.2, kbps=112, loud=-15.0):
     gains = gains or {}
+    if tr.big:
+        gains = {b: gains.get(b, 1) * k for b, k in {'lead': 1.3, 'orch': 1.35, 'low': 1, 'perc': .78, 'far': 1.1, 'epic': 1}.items()}
     dur = tr.sec_at(tr.t) + tail
     n = int(dur * SR)
     mix = np.zeros((n, 2), np.float32)
     wet = np.zeros((n, 2), np.float32)
     for bus, notes in tr.n.items():
         a = render(tr, notes, n) * gains.get(bus, 1.0)
-        a = eq(a, *{'lead': (160, None), 'orch': (110, None), 'low': (28, 3800), 'perc': (30, None), 'far': (220, 7000)}[bus])
+        a = eq(a, *{'lead': (160, None), 'orch': (110, None), 'low': (28, 3800), 'perc': (30, None), 'far': (220, 7000), 'epic': (90, 9500)}[bus])
         mix += a
         wet += a * BUS[bus]
     g = np.random.default_rng(5)
@@ -283,6 +405,10 @@ def export(tr, out, gains=None, rev=2.6, tail=2.2, kbps=112, loud=-15.0):
             t = np.linspace(0, 1, L)
             s = g.standard_normal((L, 2))
             y = (eq(s, 900, 8500) * (t ** 3)[:, None] * 0.1 + eq(s, 250, 1200) * (t ** 2)[:, None] * 0.07) * f[2]
+        elif f[0] in ('braam', 'vox'):
+            q = tr.sec_at(f[1] + (f[4] if f[0] == 'braam' else f[3])) - tr.sec_at(f[1])
+            y = (braam(f[3], q, i) if f[0] == 'braam' else vox(f[4], q, f[5], i)) * f[2]
+            wet[i:i + len(y)] += y[:max(0, n - i)] * (.25 if f[0] == 'braam' else .55)
         else:
             L = int((tr.sec_at(f[1] + f[3]) - tr.sec_at(f[1])) * SR)
             t = np.arange(L) / SR
@@ -293,10 +419,22 @@ def export(tr, out, gains=None, rev=2.6, tail=2.2, kbps=112, loud=-15.0):
         if m > 0:
             mix[i:i + m] += y[:m]
             wet[i:i + m] += y[:m] * 0.2
+    if tr.big:
+        shots = [warband(g) for _ in range(3)]
+        for j, nt in enumerate(x for x in tr.n.get('perc', []) if x[4] == I['taiko'] and not x[6] and x[3] >= 100):
+            y = shots[j % 3] * min(1.2, (nt[3] - 88) / 20)
+            i = int(tr.sec_at(nt[0]) * SR)
+            m = min(len(y), n - i)
+            if m > 0:
+                mix[i:i + m] += y[:m]
+                wet[i:i + m] += y[:m] * .3
     R = ir(rev)
     w = np.stack([fftconvolve(wet[:, c], R[:, c])[:n] for c in (0, 1)], 1) * 2.4
     x = mix + w
     x = eq(x, 26)
+    if tr.big:
+        side = eq((x[:, :1] - x[:, 1:]) * .5, 220)
+        x = x + np.concatenate([side, -side], 1) * .08 + eq(x, 4200) * .8
     rms = np.sqrt((x ** 2).reshape(-1).mean()) + 1e-9
     x = x * (10 ** (loud / 20) / rms)
     # yumuşak sınırlayıcı

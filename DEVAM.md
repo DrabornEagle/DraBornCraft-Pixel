@@ -4,11 +4,20 @@ Son güncelleme: 2026-12-30
 
 ## Durum
 
-- v0.2 (Android kodu değişmedi, kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
+- v0.3 (Android kodu değişmedi, kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik ve ses bankası, yaratıcı mod, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
 - Sunucu canlı: `https://draborncraft-pixel.draborneagle.workers.dev` (`/health` ile bakılır).
 - Android paket adı `com.draborneagle.draborncraft` (30 Aralık 2026'da `com.draborneagle.dbcpixel` yerine geçti). Varsayılan dal `claude/draborncraft`.
 - İmzalı APK `indir/` klasöründe. Oyun paketleri GitHub Releases sayfasına `Yayın` akışıyla çıkar, `manifest.json` son paketleri ve APK'yı gösterir.
 - Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker.
+
+## v0.3'te eklenenler ve yerleri
+
+- **Yaratıcı mod:** dünya ayarıdır (`kv.yaratici`), dünyadaki herkes için geçerlidir, yalnız dünyanın sahibi değiştirir. `game.js` içinde `creative`, `applyCreative`, `setCreative`; ölümsüzlük `player.hurt` ve `player.fill`, uçuş `player.setFly`; eşya listesi `hud.vItems`.
+- **Boss çağırma:** `hud.vAltarFree`. Yaratıcı modda her sunak, hayatta kalmada başlangıçtaki Kırık Taç (`crown`). `boss+` iletisi `id` taşır, boss kendi sunağında olmayabilir.
+- **Düşman kuralları:** `game/src/entity/kural.js` (saf kod, testi `test/kural.test.mjs`): sayı sınırı, saldırı sırası, birbirini itme.
+- **Gölge:** `engine.js` içindeki `_shadow()` gölge haritasını kapalıyken de ayırır, beyaz ekranın sebebi buydu. Zayıf cihazda kapalı başlatma `core/store.js` içindeki `autoShadow`.
+- **Sesler:** `tools/music/efekt.py` bütün efektleri üretir ve `game/public/audio/efekt.mp3` ile `efekt.json` dosyalarına yazar. `audio/audio.js` içindeki `SM` tablosu çalar; dosya yüklenmezse eski üretilen sesler çalar. Boss başına `k_` kükreme, `a_` kısa, `b_` uzun saldırı, `e_` darbe.
+- **Boss müzikleri:** `tools/music/engine.py` içindeki `finale()` koro, bakır, davul katmanlarını ve son yükselişi ekler. Yeniden üretmek için `cd tools/music && python3 songs.py ../../game/public/audio yggrath` (fluidsynth, FluidR3 ve ffmpeg gerekir).
 
 ## v0.2'de eklenenler ve yerleri
 
@@ -24,7 +33,7 @@ Son güncelleme: 2026-12-30
 2. `Yayın` akışı testleri çalıştırır, oyunu derler ve son yayındaki paketleri yeniler. Yaklaşık iki dakika sürer.
 3. Android launcher bir sonraki açılışta yalnız değişen paketi indirir. Web sitesi en geç bir sonraki eşitlemede güncellenir. Hemen istersen web deposunda Actions, "DraBornCraft Pixel web sync", "Run workflow".
 
-Yeni sürüm numarası için `game/package.json` içindeki `version` değerini artır (0.2.0 gibi). Yeni etiket ve yayın kendiliğinden açılır.
+Yeni sürüm numarası için `game/package.json` içindeki `version` değerini artır (0.3.0 gibi). Yeni etiket ve yayın kendiliğinden açılır.
 
 ## Yeni APK
 
@@ -42,6 +51,7 @@ Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üre
 
 ## Sırada
 
+- Yeni sesler ve müzikler yalnız ölçümle denetlendi, kulakla dinlenmedi. Rahatsız eden olursa düzeyi `efekt.py` içindeki `LOUD` ya da `audio.js` içindeki `SM` tablosundan kıs.
 - Gerçek telefonlarda kare hızı ve ısınma gözlemi. Ayarlar'da kare sayacını aç. Düşükse önce görüş mesafesini, sonra görüntü kalitesini azalt.
 - Yeni bossların zorluk ayarı: canları ve hasarları `boss/data.js` ile kendi dosyalarında.
 - Arkadaşla uzun oturum denemesi.

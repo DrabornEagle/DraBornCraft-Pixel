@@ -43,7 +43,7 @@ export class Guide {
   /** Muhafızların en kolayından başlayarak yenilmemiş ilk sunak */
   foe(ids) { const g = this.g, P = g.world.gen.pois; const l = ids.filter((k) => !g.player.codex[k]).sort((a, b) => BOSSES[a].hp - BOSSES[b].hp); for (const k of l) for (let r = 0; r < 3; r++) { const a = P[r].find((q) => q.boss === k); if (a) return { ...a, realm: r }; } return null; }
   /** Destanın gösterdiği yer (haritadaki sarı çerçeve) */
-  poi() { const q = QUESTS[this.g.player.quest]; if (!q) return null; if (q.type === 'boss') return this.foe([q.boss]); if (q.type === 'hearts') return this.foe(Object.keys(HEARTS).filter((k) => k !== 'umbrax')); if (q.type === 'kadim') return this.foe(Object.keys(KADIM)); if (q.type === 'realm') return { ...this.g.world.gen.pois[0].find((x) => x.to === q.realm), realm: 0 }; return null; }
+  poi() { const q = QUESTS[this.g.player.quest]; if (!q || this.g.creative) return null; if (q.type === 'boss') return this.foe([q.boss]); if (q.type === 'hearts') return this.foe(Object.keys(HEARTS).filter((k) => k !== 'umbrax')); if (q.type === 'kadim') return this.foe(Object.keys(KADIM)); if (q.type === 'realm') return { ...this.g.world.gen.pois[0].find((x) => x.to === q.realm), realm: 0 }; return null; }
   toPoi(a, text) {
     const g = this.g, r = g.world.realm; if (a.realm !== r) { const go = r === 0 ? a.realm : 0; const q = g.world.gen.pois[r].find((x) => x.type === 'portal' && x.to === go); return { goal: q && { ...q, realm: r, near: 2.2 }, hint: `Önce ${q?.name || 'geçit'} kapısından geç. ${a.name} ${REALM_NAME[a.realm]} tarafında.` }; }
     const d = Math.hypot(a.x - g.player.x, a.z - g.player.z); return { goal: { ...a, near: a.boss ? 7 : 3 }, hint: a.boss && d < 26 ? (g.inp.touch ? 'Sunağa yaklaş ve üstüne dokun.' : 'Sunağa yaklaş ve F’ye bas.') : text };
@@ -51,6 +51,7 @@ export class Guide {
   resolve() {
     const g = this.g, p = g.player, r = g.world.realm; const at = (b, name, near = 3.4) => b && { x: b.x, y: b.y, z: b.z, realm: r, name, near, block: 1 };
     if (this.way) { const w = this.way; if (w.r === r && Math.hypot(w.x - p.x, w.z - p.z) < 5) { g.toast(`Vardın: ${w.n}`, 'prism_shard'); audio.sfx('ping'); this.way = null; return this.resolve(); } const q = this.toPoi({ x: w.x, y: w.y, z: w.z, realm: w.r, name: w.n }, 'Haritadan seçtiğin yer.'); return { ...q, title: w.n, way: 1 }; }
+    if (g.creative) return { title: 'Yaratıcı mod', free: 1, hint: 'Ölümsüzsün ve bütün eşyalar açık. Bir sunağa dokun, istediğin bossu çağır.', act: { t: 'Eşyaları aç', f: () => g.hud.show('items') } };
     const q = QUESTS[p.quest]; if (!q) return null; if (q.type === 'mode') return { act: { t: `${MODE_NAME[q.mode]}’ye geç`, f: () => g.cycleMode(q.mode) }, hint: q.d };
     const poi = this.poi(); if (poi) return this.toPoi(poi, !poi.boss ? q.d : Math.hypot(poi.x - p.x, poi.z - p.z) < 60 ? BOSSES[poi.boss].tip : q.type === 'boss' ? q.d : `Sıradaki: ${BOSSES[poi.boss].name}, ${poi.name}.`);
     const s = step(p.bag, q.any || q.id2, q.n || 1, { pick: bestPick(p.bag), near: (u) => this.near(u), known: (u) => !!this.station(u) }); if (!s) return { hint: q.d }; const nm = (id) => ITEMS[id]?.name || id;

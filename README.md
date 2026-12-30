@@ -61,6 +61,12 @@ Her biyomu bir dev korur. Can çubuğu düştükçe yalnız saldırıları deği
 
 <img src="docs/img/umbrax.webp" width="100%" alt="Umbrax arenadaki blokları kendine çekiyor">
 
+## Yaratıcı mod
+
+Dünyayı kurarken **Yaratıcı**’yı seç ya da mola menüsünden geç. Ölümsüz olursun, bütün eşyalar açılır, zıplamaya iki kez basınca uçarsın ve haritadan ışınlanırsın. Bir sunağa dokun, on bir bosstan istediğini çağır.
+
+Hayatta kalma modunda da başladığın yerdeki Kırık Taç sunağından muhafızları çağırabilirsin. Umbrax yine yedi kalp ister.
+
 ## Arkadaşınla aynı dünyada
 
 1. Launcher’da hesap aç. E-posta istemiyoruz, yalnız bir oyuncu adı ve şifre yeter.
@@ -84,7 +90,7 @@ Bir dünyaya aynı anda 8 oyuncu sığar. Bloklar, sandıklar, muhafız dövüş
 
 <img src="docs/img/muzik.svg" width="100%" alt="Ana temanın notaları yükselip alçalıyor">
 
-Bütün parçalar aynı ezgiyi başka bir dille söyler. Notaları [`tools/music`](tools/music) klasöründe, kod olarak yazılı.
+Bütün parçalar aynı ezgiyi başka bir dille söyler. Boss parçaları koro ve büyük davullarla yükselir, sonunda ton değiştirip bir kez daha patlar. Notalar da, bossların kükremesinden baltanın sesine kadar bütün efektler de [`tools/music`](tools/music) klasöründe kod olarak yazılı.
 
 | Launcher ve dünya | Muhafızlar |
 |:--|:--|
@@ -111,13 +117,14 @@ Bu depoya gönderilen her oyun değişikliği testlerden geçer ve yayına dön�
 | `E` · `R` · `M` | Çanta · üretim · harita | | |
 | `F` · `H` · `T` | Etkileş · hızlı iyileş · sohbet | | |
 | `N` | Görev kartındaki düğme | Görev kartı | Düğmesine dokun |
+| `U` | Yaratıcı modda uç | Kanat düğmesi | Yaratıcı modda uç |
 
 ## Geliştirme
 
 ```bash
 cd game && npm ci
 npm run dev        # http://localhost:5173
-npm test           # dünya üretimi testleri
+npm test           # dünya, düşman ve ses testleri
 npm run build      # game/dist
 ```
 

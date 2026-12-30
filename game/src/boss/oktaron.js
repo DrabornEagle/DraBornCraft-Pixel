@@ -15,7 +15,7 @@ export class Oktaron extends Boss {
   build() { const o = G0(); this.cm = this.newMat(); this.c = part(o.core, this.mat, 0, 0, 0, this.root); this.hc = this.hit(this.c, 2.1, 1.2); this.rg = [0, 1].map((i) => part(o.ring, this.mat, 0, 0, 0, this.root)); this.rg[1].scale.setScalar(0.78); this.sat = Array.from({ length: N }, (_, i) => { const m = part(o.cube, this.cm, 0, 0, 0); this.g.scene.add(m); this.objs.push(m); m.position.set(this.x, this.arena.y + 20, this.z); this.hit(m, 1, 0.55).abs = 1; return { m, p: new THREE.Vector3(), cmd: null, t: 0 }; }); this.y = this.arena.y + 5.6; this.md = 'iso'; this.cyc = 0; this.lock = true; this.tired = 0; this.col = new THREE.Color(COLS.iso); this.next = 'iso'; this.wide = 1.05; }
   get lk() { return true; }
   morph({ m }) { this.md = m; this.next = m; for (const s of this.sat) s.cmd = null; this.shift(m); this.tired = 2.6; }
-  warn({ m }) { this.next = m; this.g.sfx('charge'); this.g.e.parts.ring(this.x, this.y, this.z, 50, 1, 9, { color: COLS[m], e: 1.6, g: 0, size: 0.2, life: 0.9 }); }
+  warn({ m }) { this.next = m; this.g.sfx('charge', this); this.g.e.parts.ring(this.x, this.y, this.z, 50, 1, 9, { color: COLS[m], e: 1.6, g: 0, size: 0.2, life: 0.9 }); }
   // 2B
   bars({ v }) { const a = this.arena; v.forEach(([k, p], i) => this.at(i * 0.5, () => { if (k === 'h') this.cutAir(a.x, a.y + p, 0, 1.1, 60, 1, 18, { color: COLS.d2 }); else this.cutAir(a.x + p, a.y + 7, Math.PI / 2, 2.2, 18, 1, 18, { color: COLS.d2 }); })); }
   stomp({ l }) { l.forEach((x, i) => this.at(i * 0.34, () => this.drop(i % N, this.arena.x + x, this.arena.z, 2.1, 1.05))); }
@@ -25,7 +25,7 @@ export class Oktaron extends Boss {
   cubes({ l }) { l.forEach(([x, z], i) => this.at(i * 0.2, () => this.drop(i % N, x, z, 2.7, 1.15))); }
   cross({ x, z }) { for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) this.line(x, z, a, 2.6, 30, 1.1, 19, { color: COLS.iso, quiet: a !== 0 }); }
   // 3B
-  rays({ a, d, n }) { for (let i = 0; i < n; i++) this.beam({ a0: a + i / n * TAU, a1: a + i / n * TAU + d * 2.1, delay: 1, dur: 3.4, h: 0.45, d: 20, w: 0.75, color: COLS.d3, from: { x: this.x, z: this.z } }); this.g.sfx('charge'); }
+  rays({ a, d, n }) { for (let i = 0; i < n; i++) this.beam({ a0: a + i / n * TAU, a1: a + i / n * TAU + d * 2.1, delay: 1, dur: 3.4, h: 0.45, d: 20, w: 0.75, color: COLS.d3, from: { x: this.x, z: this.z } }); this.g.sfx('charge', this); }
   volley() { this.every(4 + this.phase, 0.42, (i) => { this.radial(16, 8.5, 'prism', 12, { off: i * 0.13, y: 1.1, x: this.x, z: this.z }); this.g.sfx('ice', this); }); }
   seek() { this.sat.forEach((s, i) => this.at(i * 0.16, () => { const p = s.m.position; this.g.shots.foe({ type: 'sky', x: p.x, y: p.y, z: this.g.mode === 'd2' ? this.arena.z : p.z, vx: 0, vy: 6, vz: 0.1, home: 2.4, tgt: this.g.pid, life: 4, dmg: this.dmg(12), r: 0.45, by: this.D.name }); })); this.g.sfx('whoosh', this); }
   enter(n, q) { this.cyc = 0; const m = n === 1 ? 'd2' : 'd3'; this.at(q ? 0 : 1, () => this.morph({ m })); }

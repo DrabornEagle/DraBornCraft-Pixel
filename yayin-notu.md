@@ -1,18 +1,23 @@
-**v0.2: Üç kadim boss.** Aynı dünyayı 2D, 2.5D ve 3D olarak oynadığın çevrimiçi hayatta kalma oyunu.
+**v0.3: Yaratıcı mod ve yeni sesler.** Aynı dünyayı 2D, 2.5D ve 3D olarak oynadığın çevrimiçi hayatta kalma oyunu.
 
 - **Tarayıcıda oyna:** https://www.draborneagle.com/DraBornCraft-Pixel/
 - **Android:** [APK dosyasını indir](https://github.com/DrabornEagle/DraBornCraft-Pixel/raw/HEAD/indir/DraBornCraft-Pixel-v0.1.apk) ve aç. Android 8 ya da yenisi gerekir. İlk kurulumda telefon "bilinmeyen kaynak" izni ister. Oyun zaten yüklüyse launcher bu sürümü kendisi indirir.
 
 Yenilikler:
 
-- **Üç kadim boss:** mezarlıkta Gulyabani, çöldeki gizli bahçede Şahmeran, denizdeki adada Tengiz. Her birinin kendi müziği, silahı ve tılsımı var.
-- **On iki yeni düşman:** zombi, kurt, örümcek ve biyomlara özgü diğerleri.
-- **Yol gösterici:** görev kartı, yerde oklar, ışık sütunu, haritada rota.
-- **Daha akıcı dünya:** arazi sen ilerledikçe yüklenir. Ayarlar'a görüş mesafesi ve kare sayacı eklendi.
-- Silahlar ve aletler elde doğru duruyor, vuruşlar hedefe gidiyor.
-- Web giriş ekranının arka planı artık her cihazda görünüyor.
-- Telefonda boss çubuğu ve dik ekran düzeni yenilendi.
+- **Yaratıcı mod:** ölümsüzsün, bütün eşyalar açık, uçabilirsin, haritadan ışınlanırsın. Her sunakta on bir bosstan istediğini çağırırsın. Yeni dünya kurarken seç ya da mola menüsünden geç.
+- **Başlangıç sunağı:** hayatta kalma modunda da başladığın yerdeki sunaktan muhafızları çağırabilirsin. Umbrax yine yedi kalp ister.
+- **Boss sesleri:** her bossun kendi kükremesi, saldırı bağırışı ve darbe sesi var.
+- **Daha destansı boss müzikleri:** koro, derin bakır üflemeler, davul topluluğu ve daha yüksek tondan yeni bir final.
+- **Karakter sesleri:** balta, kazma, kılıç, yay, adım ve devrilen ağaç sesleri yenilendi.
+- **Daha az düşman:** gündüz en çok üç, gece en çok beş düşman çıkar. Aynı anda en çok ikisi saldırır ve artık iç içe girmezler.
 
-Eski dünyaların kayıtlı kalır. Yalnız üç yeni boss alanının olduğu yerlerde arazi değişti: oralarda bir yapın varsa yeni arazinin içinde kalmış olabilir.
+Düzeltmeler:
+
+- Gölgeleri kapatıp açınca ekran beyaz kalmıyor.
+- Yggrath'ın ganimetindeki odun artık gerçekten düşüyor.
+- Düşük güçlü cihazlarda gölgeler kapalı başlar. İstersen Ayarlar'dan açarsın.
+
+Müzikler yenilendiği için bu güncelleme yaklaşık 28 MB indirir.
 
 `core`, `ses` ve `hd2k` dosyaları launcher içindir, elle indirmen gerekmez.
