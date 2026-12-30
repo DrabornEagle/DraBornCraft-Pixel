@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { G, depthMaterial, skyMaterial, particleMaterial } from './materials.js';
 import { Post } from './post.js';
-import { clamp, lerp, smooth, damp, dampAngle, angDiff, easeInOut, sstep, TAU } from '../core/util.js';
+import { clamp, lerp, smooth, damp, dampAngle, angDiff, easeInOut, sstep, TAU, isTouch } from '../core/util.js';
 import { BIOMES } from '../world/const.js';
 
 const SCALE = [1, 0.85, 0.72, 0.6];
@@ -27,6 +27,7 @@ export class Rig {
   to(mode, dur = 1.35) { if (mode === this.mode && this.t >= 1) return false; this.from = { ...(this.cur || this.params(this.mode)) }; this.fromW = { ...this.w }; this.mode = mode; this.t = 0; this.dur = dur; return true; }
   update(dt, focus) {
     this.isoCur = dampAngle(this.isoCur, this.isoYaw, 9, dt); this.wide = damp(this.wide, this.wideT, 1.6, dt); this.shake = Math.max(0, this.shake - dt * 1.7); this.fovKick = damp(this.fovKick, 0, 5, dt);
+    if (!Number.isFinite(this.target.x + this.target.y + this.target.z + this.yaw + this.pitch + this.wide + this.zoom)) { this.target.copy(focus); this.yaw = Number.isFinite(this.yaw) ? this.yaw : 0; this.pitch = Number.isFinite(this.pitch) ? this.pitch : -0.12; this.wide = this.wideT; this.zoom = 1; this.t = 1; }
     let p = this.params(this.mode);
     if (this.t < 1) { this.t = Math.min(1, this.t + dt / this.dur); const e = easeInOut(this.t), f = this.from; p = { fov: Math.exp(lerp(Math.log(f.fov), Math.log(p.fov), e)), vh: Math.exp(lerp(Math.log(Math.max(0.1, f.vh)), Math.log(Math.max(0.1, p.vh)), e)), yaw: f.yaw + angDiff(f.yaw, p.yaw) * e, pitch: lerp(f.pitch, p.pitch, e) - Math.sin(this.t * Math.PI) * 0.12, ox: 0, oy: lerp(f.oy, p.oy, e), sh: lerp(f.sh, p.sh, e) }; for (const k in this.w) this.w[k] = lerp(this.fromW[k], k === this.mode ? 1 : 0, sstep(0.25, 0.9, this.t)); }
     else for (const k in this.w) this.w[k] = k === this.mode ? 1 : 0;
@@ -68,22 +69,25 @@ export class Particles {
 export class Engine {
   constructor(canvas, q = 'std') {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); this.r.autoClear = false; this.r.info.autoReset = false; this.r.outputColorSpace = THREE.LinearSRGBColorSpace; this.r.toneMapping = THREE.NoToneMapping; this.r.setPixelRatio(1);
-    this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = true; this.rig = new Rig(); this.post = new Post(this.r);
+    this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = false; /* render() kare başına bir kez günceller */ this.rig = new Rig(); this.post = new Post(this.r);
     this.sky = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), skyMaterial()); this.sky.frustumCulled = false; this.skyS = new THREE.Scene(); this.skyS.add(this.sky);
     this.shCam = new THREE.OrthographicCamera(-46, 46, 46, -46, 1, 220); this.shCam.layers.set(1); this.parts = new Particles(this.scene); this.time = 0; this.day = 0.36; this.biome = BIOMES[0]; this.mix = { a: new THREE.Color(), b: new THREE.Color(), f: new THREE.Color(), g: new THREE.Vector3(1, 1, 1) }; this.lights = []; this.fx = { rift: 0, hurt: 0, fade: 0, fadeT: 0, cold: 0, water: 0 }; this.storm = 0; this.stormC = new THREE.Color(0x1a0f16); this.tint = null; this.setQuality(q); this.quarter = 0;
   }
   setQuality(q) {
     this.step = 0; this.pc = null; this.qname = q; this.q = QUALITY[q] || QUALITY.std; this.shRT?.dispose(); const s = this.q.shadow; const d = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; this.shRT = new THREE.WebGLRenderTarget(s, s, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); G.uShadow.value = d; this.resize();
   }
+  /** Ayarlar'daki seçimler: görüş mesafesi (parça, boşsa kendiliğinden) ve gölge. */
+  configure(cfg) { this.viewSet = cfg.view || 0; this.shOff = cfg.shadow === false; this.shN = 0; }
+  get view() { return this.viewSet ? clamp(this.viewSet, 3, 12) : Math.max(4, (isTouch ? Math.min(6, this.q.radius) : this.q.radius) - (this.ease || 0)); }
   resize(w = innerWidth, h = innerHeight) {
-    this.cw = w; this.ch = h; const dpr = Math.min(window.devicePixelRatio || 1, 3); const nh = Math.min(this.q.h * (w < h ? 1.5 : 1), Math.max(h * dpr, this.q.h * 0.999 >= 1080 && !matchMedia('(pointer: coarse)').matches ? 1080 : h * dpr)); const k = nh / h * SCALE[this.step || 0]; const W = Math.round(w * k), Hh = Math.round(h * k);
-    this.r.setSize(W, Hh, false); this.post.resize(W, Hh, this.q.msaa); this.rig.cam.aspect = w / h; this.W = W; this.H = Hh;
+    w = Math.max(1, w); h = Math.max(1, h); this.cw = w; this.ch = h; const dpr = Math.min(window.devicePixelRatio || 1, 3); const nh = Math.min(this.q.h * (w < h ? 1.5 : 1), Math.max(h * dpr, this.q.h * 0.999 >= 1080 && !matchMedia('(pointer: coarse)').matches ? 1080 : h * dpr)); const cap = isTouch ? Math.min(1, Math.sqrt(this.q.h * this.q.h * 16 / 9 / (nh * nh * w / h))) : 1; /* uzun telefon ekranı Full HD piksel sayısını aşmasın */ const k = nh / h * cap * SCALE[this.step || 0]; const W = Math.round(w * k), Hh = Math.round(h * k);
+    this.r.setSize(W, Hh, false); this.post.resize(W, Hh, this.q.msaa, isTouch); this.rig.cam.aspect = w / h; this.W = W; this.H = Hh;
   }
-  /** Akıllı çözünürlük: kare hızı düşerse iç çözünürlüğü kademeli indirir, rahatlayınca geri çıkar. İndirmek işe yaramazsa darboğaz ekran kartı değildir, eski çözünürlüğe döner. */
+  /** Akıllı çözünürlük: kare hızı düşerse iç çözünürlüğü kademeli indirir, rahatlayınca geri çıkar. İndirmek işe yaramazsa darboğaz işlemcidir: eski çözünürlüğe döner, görüş mesafesini bir parça kısar. */
   pace(dt) {
     const p = (this.pc ||= { t: 0, n: 0, prev: 0, skip: 2, wait: 0, ok: 0, need: 8 }); if (!this.smart) { if (this.step) { this.step = 0; this.resize(); } return; } if (dt > 0.25) { p.t = p.n = 0; p.skip = Math.max(p.skip, 1); return; }
     p.t += dt; if (++p.n < 12 || p.t < 1.6) return; const a = p.t / p.n; p.t = p.n = 0; if (p.skip > 0) { p.skip--; return; } p.wait--; const go = (d) => { this.step += d; p.skip = 1; p.ok = 0; this.resize(); };
-    if (p.prev) { const r = a / p.prev; p.prev = 0; if (r > 0.93) { p.wait = 40; go(-1); return; } }
+    if (p.prev) { const r = a / p.prev; p.prev = 0; if (r > 0.93) { p.wait = 40; this.ease = Math.min(2, (this.ease || 0) + 1); go(-1); return; } }
     if (a > 1 / 44 && p.wait <= 0 && (this.step || 0) < SCALE.length - 1) { p.prev = a; this.step ||= 0; go(1); } else if (a < 1 / 55 && this.step) { if (++p.ok >= p.need) { p.need = Math.min(64, p.need * 2); go(-1); } } else p.ok = 0;
   }
   light(x, y, z, r, color, k = 1) { this.lights.push({ x, y, z, r, c: color, k }); }
@@ -104,8 +108,8 @@ export class Engine {
     const L = this.lights.sort((a, b) => ((a.x - focus.x) ** 2 + (a.z - focus.z) ** 2) / a.k - ((b.x - focus.x) ** 2 + (b.z - focus.z) ** 2) / b.k); const c = new THREE.Color(); for (let i = 0; i < 8; i++) { const l = L[i]; if (l) { G.uPL.value[i].set(l.x, l.y, l.z, l.r); c.set(l.c); G.uPLc.value[i].set(c.r * l.k, c.g * l.k, c.b * l.k); } else G.uPL.value[i].w = 0; } this.lights = [];
     r.info.reset(); this.scene.updateMatrixWorld();
     // gölge
-    G.uShadowOn.value = this.q.shadow ? 1 : 0;
-    { const S = 46 + rig.wide * 14, s = G.uSun.value, sh = this.shCam; const f = rig.target; sh.left = -S; sh.right = S; sh.top = S; sh.bottom = -S; sh.position.set(f.x + s.x * 110, f.y + s.y * 110, f.z + s.z * 110); sh.up.set(0, 1, 0.001); sh.lookAt(f.x, f.y, f.z); sh.updateMatrixWorld(); const tx = 2 * S / this.q.shadow; const inv = sh.matrixWorldInverse.copy(sh.matrixWorld).invert(); const o = new THREE.Vector3(0, 0, 0).applyMatrix4(inv); const dx = (Math.round(o.x / tx) * tx - o.x), dy = (Math.round(o.y / tx) * tx - o.y); sh.left -= dx; sh.right -= dx; sh.top -= dy; sh.bottom -= dy; sh.updateProjectionMatrix();
+    const shOn = this.q.shadow && !this.shOff; G.uShadowOn.value = shOn ? 1 : 0; // telefonda gölge iki karede bir yenilenir, harita aynı matrisle okunur
+    if (shOn && (this.shN = (this.shN || 0) + 1) % (isTouch && rig.t >= 1 ? 2 : 1) === (isTouch && rig.t >= 1 ? 1 : 0)) { const S = (isTouch ? 38 : 46) + rig.wide * 14, s = G.uSun.value, sh = this.shCam; const f = rig.target; sh.left = -S; sh.right = S; sh.top = S; sh.bottom = -S; sh.position.set(f.x + s.x * 110, f.y + s.y * 110, f.z + s.z * 110); sh.up.set(0, 1, 0.001); sh.lookAt(f.x, f.y, f.z); sh.updateMatrixWorld(); const tx = 2 * S / this.q.shadow; const inv = sh.matrixWorldInverse.copy(sh.matrixWorld).invert(); const o = new THREE.Vector3(0, 0, 0).applyMatrix4(inv); const dx = (Math.round(o.x / tx) * tx - o.x), dy = (Math.round(o.y / tx) * tx - o.y); sh.left -= dx; sh.right -= dx; sh.top -= dy; sh.bottom -= dy; sh.updateProjectionMatrix();
       G.uShadowM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(sh.projectionMatrix).multiply(inv); r.setRenderTarget(this.shRT); r.clear(); this.scene.overrideMaterial = depthMaterial; r.render(this.scene, sh); this.scene.overrideMaterial = null; }
     // sahne
     r.setRenderTarget(this.post.rt); r.clear(); const su = this.sky.material.uniforms; su.uInv.value.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse).invert(); su.uAsp.value = cam.aspect; r.render(this.skyS, cam); r.render(this.scene, cam);
@@ -114,7 +118,7 @@ export class Engine {
     this.post.finish(null);
   }
   /** Başka bir sahneyi (menü, harita, karakter) aynı boru hattıyla çizer. */
-  renderScene(scene, cam, dt, { shadowFocus, shadowSize = 30, sky = true } = {}) {
+  renderScene(scene, cam, dt, { shadowFocus, shadowSize = 30, sky = true } = {}) { this.shN = 0;
     this.time += dt; const r = this.r; G.uTime.value = this.time; G.uCamP.value.copy(cam.position); r.info.reset(); scene.updateMatrixWorld(); cam.updateMatrixWorld();
     if (shadowFocus) { G.uShadowOn.value = 1; const s = G.uSun.value, sh = this.shCam, f = shadowFocus, S = shadowSize; sh.left = sh.bottom = -S; sh.right = sh.top = S; sh.position.set(f.x + s.x * 110, f.y + s.y * 110, f.z + s.z * 110); sh.up.set(0, 1, 0.001); sh.lookAt(f.x, f.y, f.z); sh.updateMatrixWorld(); sh.updateProjectionMatrix(); const inv = sh.matrixWorldInverse.copy(sh.matrixWorld).invert(); G.uShadowM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(sh.projectionMatrix).multiply(inv); r.setRenderTarget(this.shRT); r.clear(); scene.overrideMaterial = depthMaterial; r.render(scene, sh); scene.overrideMaterial = null; } else G.uShadowOn.value = 0;
     r.setRenderTarget(this.post.rt); r.clear(); const su = this.sky.material.uniforms; su.uInv.value.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse).invert(); su.uAsp.value = cam.aspect; if (sky) r.render(this.skyS, cam); r.render(scene, cam); this.post.bloom(); const u = this.post.u; u.time.value = this.time; u.sun.value.z = 0; u.hurt.value = u.cold.value = u.water.value = 0; u.rift.value = this.fx.rift; this.fx.rift = Math.max(0, this.fx.rift - dt / 1.25); this.fx.fade = damp(this.fx.fade, this.fx.fadeT, 7, dt); u.fade.value = this.fx.fade; this.post.finish(null);

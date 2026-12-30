@@ -34,7 +34,13 @@ varying vec3 vP; varying vec2 vUv; varying vec3 vL; flat varying float vLay; fla
 void main(){
   if(sliced(vP)) discard;
   vec4 t=texture(uAtlas,vec3(vUv,vLay)); if(t.a<.5) discard;
-  vec3 N=vN; vec3 cell=floor(vP-vN*.02); vec3 alb=t.rgb*(.94+.12*h31(cell)); alb*=mix(.86,1.12,fbm2(vP.xz/19.));
+  vec3 N=vN; vec3 cell=floor(vP-vN*.02); vec3 alb=t.rgb*(.94+.12*h31(cell)); 
+  #ifdef HQ
+  alb*=mix(.86,1.12,fbm2(vP.xz/19.));
+  #else
+  alb*=mix(.89,1.09,vn(vP.xz/15.));
+  #endif
+ 
   float e=0., rough=.9;
   #ifdef PBR
   vec3 m=texture(uMat,vec3(vUv,vLay)).rgb; vec2 n=(m.rg*2.-1.); 
@@ -121,7 +127,7 @@ export const particleMaterial = () => new THREE.ShaderMaterial({
 
 // ---- uzak ufuk arazisi ----
 export const reliefMaterial = () => new THREE.ShaderMaterial({
-  uniforms: shared({ uHole: U(90), uDrop: U(2.5) }), vertexShader: /* glsl */`${COMMON} attribute vec3 aC; uniform float uHole,uDrop; varying vec3 vP; varying vec3 vC; varying vec4 vSh; varying vec3 vNn; void main(){ vSh=vec4(2.); vec3 p=position; float d=length(p.xz-uFocus.xz); p.y-=uDrop*smoothstep(uHole+60.,uHole,d); vP=p; vC=pow(aC,vec3(2.2)); vNn=normal; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+  uniforms: shared({ uHole: U(90), uRim: U(90), uDrop: U(2.5) }), vertexShader: /* glsl */`${COMMON} attribute vec3 aC; uniform float uHole,uRim,uDrop; varying vec3 vP; varying vec3 vC; varying vec4 vSh; varying vec3 vNn; void main(){ vSh=vec4(2.); vec3 p=position; float d=length(p.xz-uFocus.xz); p.y-=uDrop*smoothstep(uRim+60.,uRim,d)+4.*smoothstep(uRim+4.,uRim-8.,d); vP=p; vC=pow(aC,vec3(2.2)); vNn=normal; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: /* glsl */`${COMMON}${SKY}${LIGHT} uniform float uHole; varying vec3 vP; varying vec3 vC; varying vec3 vNn; void main(){ if(length(vP.xz-uFocus.xz)<uHole) discard; vec3 N=normalize(vNn); vec3 c=vC*(mix(uGround,uAmb,N.y*.5+.5)+uSunCol*max(dot(N,uSun),0.)*.9); gl_FragColor=vec4(applyFog(c,vP),1.); }`,
 });
 

@@ -33,8 +33,8 @@ export class Game {
 
   update(dt0) {
     if (!this.live) return; let dt = Math.min(dt0, 0.05); this.inp.poll(dt0); const e = this.e, p = this.player, W = this.world; if (!this.net) this.t0 += dt; if (this.hitstop > 0) { this.hitstop -= dt0; dt *= 0.08; } if (this.slowT > 0) { this.slowT -= dt0; dt *= 0.32; } this.time += dt;
-    W.update(p.x, p.z); if (this.starting) { const r = W.ready(p.x, p.z, 2); this.o.onLoad?.(r); if (r >= 1) { this.starting = false; unstick(W, p); this.player.g = this; e.rig.target.set(p.x, p.y, p.z); e.fx.fadeT = 0; this.o.onReady?.(); this.hud.ready(); this.inp.setEnabled(true); this.onModeUi(); this.banner(); } }
-    e.day = this.day; G.uFogFar.value = Math.max(60, (W.radius - 0.5) * 16); const L = e.rig;
+    W.setRadius(e.view); W.update(p.x, p.z); if (this.starting) { const r = W.ready(p.x, p.z, 2); this.o.onLoad?.(r); if (r >= 1) { this.starting = false; unstick(W, p); this.player.g = this; e.rig.target.set(p.x, p.y, p.z); e.fx.fadeT = 0; this.o.onReady?.(); this.hud.ready(); this.inp.setEnabled(true); this.onModeUi(); this.banner(); } }
+    e.day = this.day; G.uFogFar.value = damp(G.uFogFar.value, W.fogFar, 2, dt0); const L = e.rig;
     if (!this.starting) { this.inp.wantLock = this.mode === 'd3' && !this.hud.open; if (!this.inp.wantLock) this.inp.unlock(); p.update(dt, this.inp); this.mobs.update(dt); this.drops.update(dt); this.shots.update(dt); this.boss?.update(dt); for (const r of this.remotes.values()) r.update(dt); this.zoneTick(dt); this.logic(dt); }
     this.decals.update(dt); e.parts.update(dt); this.target.set(!this.hud.open && !p.dead && !this.starting ? p.target : null, this.mode, p.mining ? p.mine : 0, this.time, this.mode === 'd2' && this.canPlace());
     // kesit: dünya 2B'ye geçerken önden arkaya doğru dilimlenir

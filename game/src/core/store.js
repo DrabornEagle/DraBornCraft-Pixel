@@ -1,5 +1,5 @@
 // Tarayıcı deposu: ayarlar localStorage'da, dünyalar ve doku paketi IndexedDB'de.
-const K = 'dbcp:'; const D = { quality: null, music: 0.7, sfx: 0.8, sens: 1, invert: false, step: true, pack: 'base' };
+const K = 'dbcp:'; const D = { quality: null, music: 0.7, sfx: 0.8, sens: 1, invert: false, step: true, pack: 'base', view: 0, shadow: true, fps: false };
 export function loadCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem(K + 'cfg') || '{}'); } catch { /* bozuk ayar yok sayılır */ } const m = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches; const q = c.quality || (m && Math.min(screen.width, screen.height) * devicePixelRatio < 900 ? 'low' : 'std'); return { ...D, ...c, quality: q }; }
 export function saveCfg(c) { try { localStorage.setItem(K + 'cfg', JSON.stringify(c)); } catch { /* özel pencere */ } }
 export const ls = { get: (k, d = null) => { try { const v = localStorage.getItem(K + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(K + k, JSON.stringify(v)); } catch { /* dolu */ } }, del: (k) => { try { localStorage.removeItem(K + k); } catch { /* yok */ } } };

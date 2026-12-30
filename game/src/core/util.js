@@ -4,10 +4,11 @@ export const smooth = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
 export const sstep = (a, b, x) => smooth((x - a) / (b - a));
 export const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
-export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+/** Kare süresinden bağımsız yumuşatma. Eksi süre exp'i sonsuza götürür, bu yüzden 0 sayılır. */
+export const damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * Math.max(0, dt)));
 export const TAU = Math.PI * 2;
 export const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
-export const dampAngle = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * dt));
+export const dampAngle = (a, b, k, dt) => a + angDiff(a, b) * (1 - Math.exp(-k * Math.max(0, dt)));
 export const mod = (a, n) => ((a % n) + n) % n;
 export const pick = (arr, r = Math.random()) => arr[Math.floor(r * arr.length)];
 export const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));

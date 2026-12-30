@@ -3,6 +3,8 @@ import { CS, H, SEA, REALM, idx, ckey, WORLD_R } from './const.js';
 import { B, BLOCKS, isSolid, isOpaque, SHAPE, shapeOf } from './blocks.js';
 import { Gen } from './gen.js';
 import { terrainMaterial, waterMaterial, reliefMaterial, G } from '../render/materials.js';
+import { isTouch } from '../core/util.js';
+import { reliefArrays } from './relief.js';
 
 const MAXQ = 24576; let sharedIndex = null;
 function quadIndex() { if (!sharedIndex) { const a = new Uint32Array(MAXQ * 6); for (let i = 0; i < MAXQ; i++) { const v = i * 4, o = i * 6; a[o] = v; a[o + 1] = v + 1; a[o + 2] = v + 2; a[o + 3] = v; a[o + 4] = v + 2; a[o + 5] = v + 3; } sharedIndex = new THREE.BufferAttribute(a, 1); } return sharedIndex; }
@@ -13,45 +15,70 @@ export function quadGeometry(m) {
 export class World {
   constructor(engine, seed) {
     this.e = engine; this.scene = engine.scene; this.seed = seed; this.gen = new Gen(seed); this.realm = 0; this.chunks = new Map(); this.pending = new Map(); this.edits = [new Map(), new Map(), new Map()]; this.over = new Map(); this.kv = {}; this.group = new THREE.Group(); this.scene.add(this.group);
-    this.mats = {}; this.makeMaterials(); this.ver = 0; this.loaded = 0; this.radius = engine.q.radius; this.onEdit = null; this.slice = { key: '', mesh: null, dirty: true };
-    const n = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 4) - 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = (ev) => this._msg(w, ev.data); w.postMessage({ t: 'init', seed }); return w; });
-    this.reliefCb = new Map(); this.requestRelief();
+    this.mats = {}; this.makeMaterials(); this.ver = 0; this.loaded = 0; this.radius = engine.view; this.onEdit = null; this.inbox = []; this.dirty = true; this.rise = new Set(); this.vx = this.vz = 0; this.full = 0; this.warm = false; this.askR = true; this.slice = { key: '', mesh: null, dirty: true };
+    const n = Math.max(2, Math.min(isTouch ? 3 : 4, (navigator.hardwareConcurrency || 4) - 2)); this.workers = Array.from({ length: n }, () => { const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' }); w.busy = 0; w.onmessage = (ev) => this._msg(w, ev.data); w.postMessage({ t: 'init', seed }); return w; });
+    this.reliefCb = new Map(); this.t0 = performance.now(); // ufuk, yakındaki parçalar gelince istenir: ilk açılışı bekletmesin
   }
-  makeMaterials() { this.mats.solid?.dispose(); this.mats.solid = terrainMaterial(this.e.q); this.mats.water ??= waterMaterial(); for (const c of this.chunks?.values() || []) { if (c.m.solid) c.m.solid.material = this.mats.solid; if (c.m.flora) c.m.flora.material = this.mats.solid; } if (this.slice) this.slice.dirty = true; }
+  makeMaterials() { this.mats.solid?.dispose(); this.mats.solid = terrainMaterial(this.e.q); this.mats.water ??= waterMaterial(); for (const c of this.chunks?.values() || []) if (c.m.land) c.m.land.material = this.mats.solid; if (this.slice) this.slice.dirty = true; }
   dispose() { this.workers.forEach((w) => w.terminate()); this.clear(); this.scene.remove(this.group); this.reliefMesh && this.scene.remove(this.reliefMesh); }
-  clear() { for (const c of this.chunks.values()) this._drop(c); this.chunks.clear(); this.pending.clear(); this.ver++; this.slice.dirty = true; if (this.slice.mesh) this.slice.mesh.visible = false; }
-  _drop(c) { for (const k in c.m) if (c.m[k]) { this.group.remove(c.m[k]); c.m[k].geometry.dispose(); } c.m = {}; }
+  clear() { for (const c of this.chunks.values()) this._drop(c); this.chunks.clear(); this.pending.clear(); this.inbox = []; this.rise.clear(); this._c = null; this.dirty = true; this.full = 0; this.warm = false; this.ver++; this.slice.dirty = true; if (this.slice.mesh) this.slice.mesh.visible = false; }
+  _drop(c) { this.rise.delete(c); for (const k in c.m) if (c.m[k]) { this.group.remove(c.m[k]); c.m[k].geometry.dispose(); } c.m = {}; }
   setRealm(r) { this.realm = r; G.uRealm.value = r; this.clear(); if (this.reliefMesh) this.reliefMesh.visible = r === 0; }
+  /** Görüş mesafesi (parça). Uzak parçalar sonraki temizlikte bırakılır. */
+  setRadius(r) { if (r === this.radius) return; this.radius = r; this.dirty = true; this._gc = 31; }
+  get fogFar() { return Math.max(60, (this.radius - 0.5) * CS); }
 
   // ---- ufuk ----
-  requestRelief() { const step = this.e.q.relief; const n = Math.floor(WORLD_R * 2 / step); this.relief(0, -WORLD_R, -WORLD_R, n, n, step).then((d) => { this.reliefMesh && this.scene.remove(this.reliefMesh); const m = reliefFromData(d); this.reliefMesh = m; m.visible = this.realm === 0; this.scene.add(m); }); }
-  relief(realm, x0, z0, nx, nz, step, real = false) { return new Promise((res) => { const id = Math.random(); this.reliefCb.set(id, res); this.workers[this.workers.length - 1].postMessage({ t: 'relief', realm, x0, z0, nx, nz, step, id, real }); }); }
+  requestRelief() { this.askR = false; const step = this.e.q.relief; const n = Math.floor(WORLD_R * 2 / step); this.relief(0, -WORLD_R, -WORLD_R, n, n, step, false, true).then((d) => { if (this.reliefMesh) { this.scene.remove(this.reliefMesh); this.reliefMesh.geometry.dispose(); } const m = reliefFromData(d); this.reliefMesh = m; m.visible = this.realm === 0; this.scene.add(m); }); }
+  relief(realm, x0, z0, nx, nz, step, real = false, geo = false) { return new Promise((res) => { const id = Math.random(); this.reliefCb.set(id, res); this.workers[this.workers.length - 1].postMessage({ t: 'relief', realm, x0, z0, nx, nz, step, id, real, geo }); }); }
 
   _msg(w, d) {
     if (d.t === 'relief') { this.reliefCb.get(d.id)?.(d); this.reliefCb.delete(d.id); return; }
-    w.busy--; const k = ckey(d.cx, d.cz); const p = this.pending.get(k); if (d.realm !== this.realm) return; if (p && p.ver === d.ver) this.pending.delete(k); else if (!p) return; else if (p.ver !== d.ver) return;
-    let c = this.chunks.get(k); if (!c) { c = { cx: d.cx, cz: d.cz, m: {} }; this.chunks.set(k, c); this.loaded++; } this._drop(c);
+    w.busy--; this.dirty = true; if (this.warm && !this.chunks.has(ckey(d.cx, d.cz))) { this.inbox.push(d); return; } this._place(d);
+  }
+  _place(d) {
+    const k = ckey(d.cx, d.cz); const p = this.pending.get(k); if (d.realm !== this.realm) return; if (p && p.ver === d.ver) this.pending.delete(k); else if (!p) return; else if (p.ver !== d.ver) return;
+    let c = this.chunks.get(k); const fresh = !c; if (!c) { c = { cx: d.cx, cz: d.cz, m: {}, near: true }; this.chunks.set(k, c); this.loaded++; this._c = null; } this._drop(c);
     const ed = this.edits[this.realm].get(k); if (ed) for (const [i, id] of ed) d.blocks[i] = id; const ov = this.over.get(k); if (ov) for (const i of ov.keys()) d.blocks[i] = 0;
     c.blocks = d.blocks; c.light = d.light; c.maxY = d.maxY; c.born ??= performance.now();
-    for (const t of ['solid', 'flora', 'water']) if (d[t]) { const g = quadGeometry(d[t]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(128, d.maxY * 8, 128), Math.hypot(190, d.maxY * 8)); const m = new THREE.Mesh(g, t === 'water' ? this.mats.water : this.mats.solid); m.position.set(d.cx * CS, 0, d.cz * CS); m.scale.setScalar(1 / 16); m.matrixAutoUpdate = false; m.updateMatrix(); if (t === 'solid') m.layers.enable(1); if (t === 'water') m.renderOrder = 5; c.m[t] = m; this.group.add(m); }
+    for (const t of ['land', 'water']) if (d[t]) {
+      const land = t === 'land', q = d[t], g = quadGeometry(q); const m = new THREE.Mesh(g, land ? this.mats.solid : this.mats.water); m.position.set(d.cx * CS, 0, d.cz * CS); m.scale.setScalar(1 / 16); m.matrixAutoUpdate = false; m.updateMatrix(); const ball = (y0, y1) => new THREE.Sphere(new THREE.Vector3(128, (y0 + y1) / 2, 128), Math.hypot(184, (y1 - y0) / 2));
+      if (land) { m.layers.enable(1); c.all = Math.min(q.n, MAXQ) * 6; c.far = Math.min(q.far, MAXQ) * 6; c.lit = Math.min(q.lit, MAXQ) * 6; c.ballA = ball(0, d.maxY * 16 + 16); c.ballL = ball(q.y0, q.y1); g.boundingSphere = c.near ? c.ballA : c.ballL; const sh = this.e.shCam; m.onBeforeRender = (r, s, cam) => { g.drawRange.count = cam === sh ? c.lit : c.near ? c.all : c.far; }; } else { g.boundingSphere = ball(0, d.maxY * 16 + 16); m.renderOrder = 5; }
+      c.m[t] = m; this.group.add(m); }
+    if (fresh && this.warm && Math.hypot(d.cx * CS + 8 - this.px, d.cz * CS + 8 - this.pz) > 52) { c.up = 0; this._lift(c); this.rise.add(c); }
     if (this.slice.z !== undefined && Math.abs(d.cz * CS + 8 - this.slice.z) < 10) this.slice.dirty = true;
   }
   _req(cx, cz, w = null) {
     const k = ckey(cx, cz); const ver = ++this.ver; this.pending.set(k, { ver }); w = w || this.workers[Math.abs((cx >> 2) + (cz >> 2) * 3) % this.workers.length]; w.busy++; w.postMessage({ t: 'mesh', realm: this.realm, cx, cz, ver });
   }
+  /** Uzakta yeni gelen parça yerden yükselerek oturur. */
+  _lift(c) { const y = -7 * (1 - c.up) ** 3; for (const k in c.m) { const m = c.m[k]; m.position.y = y; m.updateMatrix(); m.matrixWorldNeedsUpdate = true; } }
+  /** Her kare çağrılır. Yakından uzağa, gidilen yöne öncelik vererek parça ister; gelenleri kareye yayarak yerleştirir. */
   update(px, pz) {
-    const ccx = Math.floor(px / CS), ccz = Math.floor(pz / CS), R = this.radius; let budget = 0; for (const w of this.workers) budget += Math.max(0, 4 - w.busy);
-    if (budget > 0) { if (this._spiralR !== R) { this._spiral = []; for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, z); if (d <= R + 0.5) this._spiral.push([x, z, d]); } this._spiral.sort((a, b) => a[2] - b[2]); this._spiralR = R; } for (const [x, z] of this._spiral) { const cx = ccx + x, cz = ccz + z, k = ckey(cx, cz); if (this.chunks.has(k) || this.pending.has(k)) continue; this._req(cx, cz); if (--budget <= 0) break; } }
-    if (((this._gc = (this._gc || 0) + 1) & 31) === 0) for (const [k, c] of this.chunks) if (Math.hypot(c.cx - ccx, c.cz - ccz) > R + 2) { this._drop(c); this.chunks.delete(k); }
-    const hole = Math.max(20, (R - 0.8) * CS); if (this.reliefMesh) { this.reliefMesh.material.uniforms.uHole.value = hole; this.reliefMesh.visible = this.realm === 0 && G.uMode.value.z > 0.03; }
+    const R = this.radius, now = performance.now(), dt = Math.min(0.1, (now - (this._t ?? now)) / 1000); this._t = now; const ccx = Math.floor(px / CS), ccz = Math.floor(pz / CS);
+    if (this.px !== undefined && dt > 0) { const f = 1 - Math.exp(-3 * dt), jx = px - this.px, jz = pz - this.pz; if (Math.hypot(jx, jz) < 6) { this.vx += (jx / dt - this.vx) * f; this.vz += (jz / dt - this.vz) * f; } else { this.vx = this.vz = 0; this.warm = false; } } this.px = px; this.pz = pz; if (ccx !== this._cx || ccz !== this._cz) { this._cx = ccx; this._cz = ccz; this.dirty = true; }
+    if (this.inbox.length) { this.inbox.sort((a, b) => (a.cx - ccx) ** 2 + (a.cz - ccz) ** 2 - (b.cx - ccx) ** 2 - (b.cz - ccz) ** 2); const end = now + 2.5; do { this._place(this.inbox.shift()); } while (this.inbox.length && performance.now() < end); this.dirty = true; }
+    for (const c of this.rise) { c.up = Math.min(1, c.up + dt * 2.2); this._lift(c); if (c.up >= 1) this.rise.delete(c); }
+    if (this.dirty) {
+      this.dirty = false; if (this._spiralR !== R) { this._spiral = []; for (let z = -R; z <= R; z++) for (let x = -R; x <= R; x++) { const d = Math.hypot(x, z); if (d <= R + 0.5) this._spiral.push([x, z, d]); } this._spiral.sort((a, b) => a[2] - b[2]); this._spiralR = R; }
+      const sp = Math.hypot(this.vx, this.vz), ux = sp > 1.5 ? this.vx / sp : 0, uz = sp > 1.5 ? this.vz / sp : 0; const per = this.warm ? 2 : 4; let budget = 0; for (const w of this.workers) budget += Math.max(0, per - w.busy); let near = R + 1, gap = 1e9; const want = [];
+      for (const [x, z, d] of this._spiral) { const cx = ccx + x, cz = ccz + z, k = ckey(cx, cz); if (this.chunks.has(k)) continue; if (d < near) near = d; const gx = Math.max(cx * CS - px, px - cx * CS - CS, 0), gz = Math.max(cz * CS - pz, pz - cz * CS - CS, 0), q = Math.hypot(gx, gz); if (q < gap) gap = q; if (!this.pending.has(k) && want.length < 64) want.push([cx, cz, d < 1.6 ? d - 9 : d - (x * ux + z * uz) * 0.55]); }
+      this.full = near; this.gap = gap; if (budget > 0 && want.length) { want.sort((a, b) => a[2] - b[2]); for (let i = 0; i < want.length && i < budget; i++) this._req(want[i][0], want[i][1]); }
+      if (!this.warm && near > Math.min(3, R)) this.warm = true; if (this.askR && (this.warm || now - this.t0 > 5000)) this.requestRelief();
+      // ışık görmeyen mağara yüzleri yalnız yakında ya da 2B kesitte çizilir
+      const all = G.uMode.value.x > 0.02, py = this.e.rig?.target.y ?? 60, deep = py < this.gen.height(px, pz) - 10 ? 4.5 : 2.3; this._all = all; for (const c of this.chunks.values()) { const n = all || Math.hypot(c.cx - ccx, c.cz - ccz) < deep; if (n !== c.near) { c.near = n; if (c.m.land) c.m.land.geometry.boundingSphere = n ? c.ballA : c.ballL; } }
+    } else if (this._all !== G.uMode.value.x > 0.02) this.dirty = true;
+    if (((this._gc = (this._gc || 0) + 1) & 31) === 0) { for (const [k, c] of this.chunks) if (Math.hypot(c.cx - ccx, c.cz - ccz) > R + 1.8) { this._drop(c); this.chunks.delete(k); } this._c = null; this.dirty = true; }
+    if (this.reliefMesh) { const u = this.reliefMesh.material.uniforms, rim = Math.max(20, (R - 0.8) * CS); u.uHole.value = Math.max(20, Math.min(rim, (this.gap ?? rim) - 1)); u.uRim.value = rim; this.reliefMesh.visible = this.realm === 0 && G.uMode.value.z > 0.03; }
   }
   ready(px, pz, r = 2) { const cx = Math.floor(px / CS), cz = Math.floor(pz / CS); let n = 0, t = 0; for (let z = -r; z <= r; z++) for (let x = -r; x <= r; x++) { t++; if (this.chunks.has(ckey(cx + x, cz + z))) n++; } return n / t; }
 
   // ---- blok erişimi ----
-  get(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); if (y < 0) return this.realm === 0 ? B.BEDROCK : 0; if (y >= H) return 0; const c = this.chunks.get(ckey(x >> 4, z >> 4)); return c ? c.blocks[idx(x & 15, y, z & 15)] : 0; }
-  loadedAt(x, z) { return this.chunks.has(ckey(Math.floor(x) >> 4, Math.floor(z) >> 4)); }
-  solid(x, y, z) { const b = this.get(x, y, z); return isSolid[b] === 1; }
-  light(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); const c = this.chunks.get(ckey(x >> 4, z >> 4)); if (!c || y < 0) return [1, 0]; if (y >= H) return [1, 0]; const l = c.light[idx(x & 15, y, z & 15)]; return [(l >> 4) / 15, (l & 15) / 15]; }
+  _at(cx, cz) { if (this._c && this._ax === cx && this._az === cz) return this._c; const c = this.chunks.get(ckey(cx, cz)); if (c) { this._c = c; this._ax = cx; this._az = cz; } return c; }
+  get(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); if (y < 0) return this.realm === 0 ? B.BEDROCK : 0; if (y >= H) return 0; const c = this._at(x >> 4, z >> 4); return c ? c.blocks[idx(x & 15, y, z & 15)] : 0; }
+  loadedAt(x, z) { return !!this._at(Math.floor(x) >> 4, Math.floor(z) >> 4); }
+  solid(x, y, z) { return isSolid[this.get(x, y, z)] === 1; }
+  light(x, y, z) { x = Math.floor(x); y = Math.floor(y); z = Math.floor(z); const c = this._at(x >> 4, z >> 4); if (!c || y < 0) return [1, 0]; if (y >= H) return [1, 0]; const l = c.light[idx(x & 15, y, z & 15)]; return [(l >> 4) / 15, (l & 15) / 15]; }
   top(x, z, from = H - 1) { for (let y = Math.min(H - 1, Math.floor(from)); y > 0; y--) if (this.solid(x, y, z)) return y + 1; return 0; }
   /** Yer değiştirme. silent: ağa bildirme. */
   set(x, y, z, id, { silent = false, realm = this.realm } = {}) { this.setMany([[x, y, z, id]], { silent, realm }); }
@@ -98,14 +125,6 @@ export class World {
 }
 
 /** Kaba araziyi basamaklı voksel yüzeye çevirir. */
-export function reliefGeometry(d, { flat = false, skip = null } = {}) {
-  const { nx, nz, step, hs, cs, x0, z0 } = d; const P = [], N = [], C = [], I = []; const at = (i, j) => (i < 0 || j < 0 || i >= nx || j >= nz ? 0 : hs[j * nx + i]); const quad = (a, b, c, e, n, r, g, bl, k) => { const o = P.length / 3; P.push(...a, ...b, ...c, ...e); for (let q = 0; q < 4; q++) { N.push(...n); C.push(r * k, g * k, bl * k); } I.push(o, o + 1, o + 2, o, o + 2, o + 3); };
-  for (let j = 0; j < nz; j++) for (let i = 0; i < nx;) {
-    const o = j * nx + i, y = hs[o]; if (!y) { i++; continue; } const r = cs[o * 3] / 255, g = cs[o * 3 + 1] / 255, b = cs[o * 3 + 2] / 255; const X = x0 + i * step, Z = z0 + j * step; let w = 1; if (y === SEA) while (i + w < nx && hs[o + w] === SEA && at(i + w, j - 1) >= SEA && at(i + w, j + 1) >= SEA && w < 40 && Math.abs(cs[(o + w) * 3 + 2] - cs[o * 3 + 2]) < 40) w++; const X1 = X + step * w, Z1 = Z + step;
-    quad([X, y + 1, Z1], [X1, y + 1, Z1], [X1, y + 1, Z], [X, y + 1, Z], [0, 1, 0], r, g, b, 1);
-    const sd = [[at(i + w, j), [X1, 0, Z1], [X1, 0, Z], [1, 0, 0]], [at(i - 1, j), [X, 0, Z], [X, 0, Z1], [-1, 0, 0]], [at(i, j + 1), [X, 0, Z1], [X1, 0, Z1], [0, 0, 1]], [at(i, j - 1), [X1, 0, Z], [X, 0, Z], [0, 0, -1]]];
-    for (const [h2, a, e, n] of sd) if (h2 < y) quad([a[0], h2 + (h2 ? 1 : 0), a[2]], [e[0], h2 + (h2 ? 1 : 0), e[2]], [e[0], y + 1, e[2]], [a[0], y + 1, a[2]], n, r, g, b, 0.72); i += w;
-  }
-  const G1 = new THREE.BufferGeometry(); G1.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G1.setAttribute('normal', new THREE.Int8BufferAttribute(N.map((v) => v * 127), 3, true)); G1.setAttribute('aC', new THREE.Float32BufferAttribute(C, 3)); G1.setIndex(P.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1)); return G1;
-}
+export function reliefGeometry(d) { return geoFrom(d.geo || reliefArrays(d)); }
+function geoFrom({ P, N, C, I }) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('aC', new THREE.BufferAttribute(C, 3, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g; }
 function reliefFromData(d) { const m = new THREE.Mesh(reliefGeometry(d), reliefMaterial()); m.frustumCulled = false; m.renderOrder = -1; return m; }

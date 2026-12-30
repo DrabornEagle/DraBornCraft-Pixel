@@ -41,7 +41,7 @@ float shadowAt(float ndl){
   #endif
   vec2 q=abs(s.xy-.5)*2.; return mix(r,1.,smoothstep(.82,.98,max(q.x,q.y)));
 }
-vec3 pointLights(vec3 wp, vec3 N){ vec3 c=vec3(0.); for(int i=0;i<8;i++){ float R=uPL[i].w; if(R<=0.) continue; vec3 L=uPL[i].xyz-wp; float d=length(L); if(d>R) continue; float a=1.-d/R; c+=uPLc[i]*a*a*(.45+.55*max(dot(N,L/max(d,.001)),0.)); } return c; }
+vec3 pointLights(vec3 wp, vec3 N){ vec3 c=vec3(0.); for(int i=0;i<8;i++){ float R=uPL[i].w; if(R<=0.) break; vec3 L=uPL[i].xyz-wp; float d=length(L); if(d>R) continue; float a=1.-d/R; c+=uPLc[i]*a*a*(.45+.55*max(dot(N,L/max(d,.001)),0.)); } return c; }
 vec3 lightAt(vec3 wp, vec3 N, float sky, float blk, float ao){
   float s=sky*sky*(.35+.65*sky), b=blk*blk*(.3+.7*blk); float ndl=max(dot(N,uSun),0.);
   vec3 amb=mix(uGround,uAmb,N.y*.5+.5)*s*mix(.45,1.,ao); 

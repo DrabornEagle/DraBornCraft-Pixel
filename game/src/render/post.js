@@ -25,11 +25,12 @@ export class Post {
         c=pow(max(c,0.),vec3(1./2.2)); c+=(h(v*res+time)-.5)/255.; c=mix(c,fadeC,fade); gl_FragColor=vec4(c,1.); }`, this.u);
     this.levels = [];
   }
-  resize(w, h, msaa) {
+  /** lite: parıltı zinciri dörtte bir çözünürlükten başlar (telefon) */
+  resize(w, h, msaa, lite = false) {
     this.rt?.dispose(); this.levels.forEach((l) => l.dispose()); const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
-    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: msaa }); this.w = w; this.h = h; this.levels = []; let a = w, b = h;
-    for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.levels.push(new THREE.WebGLRenderTarget(a, b, o)); } this.ups = this.levels.slice(0, 5).map((l) => new THREE.WebGLRenderTarget(l.width, l.height, o));
-    this.levels.push(...this.ups); this.n = 6; this.u.res.value.set(w, h);
+    this.rt = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: msaa }); this.w = w; this.h = h; this.levels = []; let a = lite ? w >> 1 : w, b = lite ? h >> 1 : h; const N = lite ? 5 : 6;
+    for (let i = 0; i < N; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.levels.push(new THREE.WebGLRenderTarget(a, b, o)); } this.ups = this.levels.slice(0, N - 1).map((l) => new THREE.WebGLRenderTarget(l.width, l.height, o));
+    this.levels.push(...this.ups); this.n = N; this.u.res.value.set(w, h);
   }
   pass(m, rt) { this.mesh.material = m; this.r.setRenderTarget(rt); this.r.render(this.sc, this.cam); }
   bloom() {

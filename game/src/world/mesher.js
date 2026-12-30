@@ -21,6 +21,13 @@ export class QuadBuf {
   done() { return this.n ? { pos: this.pos.slice(0, this.n * 16), info: this.info.slice(0, this.n * 16), n: this.n } : null; }
 }
 
+/** Tek çizimlik paket. Sıra: ışık gören yüzler, bitkiler, zifiri karanlık yüzler. Gölge yalnız ilkini, uzak parça ilk ikisini çizer. */
+function pack(solid, flora) {
+  const n = solid.n + flora.n; if (!n) return null; const pos = new Int16Array(n * 16), info = new Uint8Array(n * 16); let o = 0, y0 = 1e4, y1 = -1; const put = (B, i) => { pos.set(B.pos.subarray(i * 16, i * 16 + 16), o * 16); info.set(B.info.subarray(i * 16, i * 16 + 16), o * 16); o++; };
+  const dark = []; for (let i = 0; i < solid.n; i++) { const p = i * 16, I = solid.info; if (I[p + 1] | I[p + 2] | I[p + 5] | I[p + 6] | I[p + 9] | I[p + 10] | I[p + 13] | I[p + 14]) { put(solid, i); for (let k = 1; k < 16; k += 4) { const y = solid.pos[p + k]; if (y < y0) y0 = y; if (y > y1) y1 = y; } } else dark.push(i); }
+  const lit = o; for (let i = 0; i < flora.n; i++) put(flora, i); const far = o; for (const i of dark) put(solid, i); return { pos, info, n, lit, far, y0: Math.min(y0, y1), y1: Math.max(y1, 0) + (flora.n ? 16 : 0) };
+}
+
 /** get(dx,dz) -> komşu parça blok dizisi */
 export function meshChunk(get, realmSky = 15) {
   let maxY = 0;
@@ -111,5 +118,5 @@ export function meshChunk(get, realmSky = 15) {
   // ana iş parçacığı için ışık kopyası
   const light = new Uint8Array(CS * CS * H);
   for (let y = 0; y < H; y++) for (let z = 0; z < CS; z++) { let a = vi(OFF, y, z + OFF), o = (y << 8) | (z << 4); for (let x = 0; x < CS; x++, a++, o++) light[o] = (sky[a] << 4) | blk[a]; }
-  return { light, solid: solid.done(), flora: flora.done(), water: water.done(), maxY };
+  return { light, land: pack(solid, flora), water: water.done(), maxY };
 }
