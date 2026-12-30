@@ -57,6 +57,8 @@ export const makeMobModel = (type) => { const mat = voxMaterial(); const m = M[t
 export class Mobs {
   constructor(game) { this.g = game; this.map = new Map(); this.t = 0; this.sendT = 0; }
   clear() { for (const m of this.map.values()) this._kill(m); this.map.clear(); }
+  /** Yaratık geometrilerini yüklenirken hazırlar; yoksa ilk karşılaşmada oyun takılır. */
+  warm() { const k = (this.wl ??= Object.keys(MOBS).filter((t) => M[t])).shift(); if (k) makeMobModel(k).mat.dispose(); return this.wl.length; }
   _kill(m) { m.model.root.removeFromParent(); m.model.mat.dispose(); }
   add(type, x, y, z, o = {}) { const d = MOBS[type]; if (!d) return null; const lv = o.lv ?? 0; const m = { id: o.id || uid(), type, d, x, y, z, vx: 0, vy: 0, vz: 0, w: d.w, h: d.h, yaw: rand(TAU), hp: d.hp * (1 + lv * 0.35), max: d.hp * (1 + lv * 0.35), lv, own: o.own ?? this.g.pid, st: 'idle', tt: rand(2), walk: 0, atk: 0, atkT: 0, cd: 1, fuse: 0, slow: 0, stun: 0, realm: this.g.world.realm, model: makeMobModel(type), t: rand(9), boss: o.boss, born: 0 }; m.model.mat.uniforms.uEnt.value.w = 1; this.g.scene.add(m.model.root); this.map.set(m.id, m); return m; }
   remove(id, fx = false) { const m = this.map.get(id); if (!m) return; if (fx) { const c = { diken: 0x64b852, kagit: 0xf0e6cc, akrep: 0xb8602c, kurt: 0xa4dcf8, mantarcik: 0x4cd8c0, fener: 0xd8ff7a, kabuk: 0xff7a1c, yarasa: 0x9a4a34, leke: 0x222a3e, turna: 0xf6eeda, kup: 0x5cc8ff, orumcek: 0x58ccf4 }[m.type] ?? m.d.c ?? 0xe8dcc8; this.g.e.parts.burst(m.x, m.y + m.h / 2, m.z, 26, { color: c, spread: 3.4, up: 2.2, size: 0.13, life: 0.8, r: m.w }); } this._kill(m); this.map.delete(id); }
