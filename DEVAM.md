@@ -34,7 +34,8 @@ Son güncelleme: 2026-12-30
 - Yeni AAB: `versionCode` artır ve gönder. `Yayın` akışı imzalı paketi `google-play-aab` adıyla çalıştırma sayfasındaki Artifacts bölümüne koyar.
 - Oyun paketi yeni Android kodu isterse `tools/release.mjs` içindeki `minApk` değerini artır. Eski Play sürümü oyuncuyu Play sayfasına yollar.
 - Güncellemeyle toplanan veri, yaş uygunluğu ya da reklam durumu değişirse Play Console formlarını da güncelle.
-- Metinler, görseller ve adımlar `play/` klasöründe.
+- Metinler, form yanıtları ve adımlar `play/rehber.html`, görseller `play/gorseller/` içinde.
+- İlk AAB (kod 2, içinde oyun 0.5) 30 Aralık 2026'da hazırlandı ve sahibine verildi. Play'e yüklenince bir sonraki AAB'nin kodu en az 3 olmalı.
 
 ## v0.3'te eklenenler ve yerleri
 

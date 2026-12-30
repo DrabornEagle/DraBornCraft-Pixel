@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Google Play yükleme rehberi</title>
+<meta name="claude:search" content="DraBornCraft Pixel oyununu Google Play'e yükleme rehberi. Adım adım işaretlenen liste: uygulamayı oluşturma, AAB yükleme, mağaza metinleri, form yanıtları, kapalı test ve sonraki güncellemeler. Metinlerin yanında kopyala düğmesi var. Koyu taş ve bakır renkli, telefona uygun tek sayfa.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Jersey+10&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d242b;--ic:#151b20;--ink:#eef1f4;--sis:#b3bec9;--al:#ffc65a;--ye:#5fe3a1;--ma:#6fd0ff}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,nav a,summary b{font-family:"Jersey 10",Barlow,sans-serif;font-weight:400}
+.w{max-width:1000px;margin:auto;padding:0 20px}
+header{background:#0f1417}header img{display:block;width:100%;max-height:52vh;object-fit:cover;object-position:50% 42%;image-rendering:auto}
+h1{font-size:clamp(38px,7vw,56px);line-height:1;margin:26px 0 10px;color:var(--al)}h2{font-size:36px;line-height:1.05;margin:0}h3{font-size:25px;line-height:1.1;margin:28px 0 8px;color:var(--al)}
+p{margin:8px 0 12px;max-width:68ch}ul,ol{margin:8px 0 14px;padding-left:22px;max-width:68ch}li{margin:5px 0}a{color:var(--ma)}
+nav{position:sticky;top:0;z-index:3;background:#0f1417;border-bottom:3px solid #b8642c}nav div{display:flex;gap:4px;overflow-x:auto;padding-block:6px}nav a{flex:none;color:var(--ink);text-decoration:none;font-size:21px;padding:8px 12px}nav a:hover{color:var(--al)}
+section{padding:34px 0;border-bottom:3px solid #11161a}section:nth-of-type(even){background:#232b33}
+.b{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.b label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;color:var(--sis)}input{width:26px;height:26px;accent-color:#3da35a;flex:none}
+.k{background:var(--ic);margin:10px 0 16px;padding:14px 16px}.k .b{margin-bottom:6px}.k span{color:var(--sis);font-size:15px}.k div:last-child{white-space:pre-wrap;overflow-wrap:anywhere}
+button{font-size:20px;min-height:44px;padding:4px 18px 8px;border:0;background:#ff9d3c;color:#2b1204;box-shadow:inset 0 3px #ffd98a,inset 0 -5px #c4551a;cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--ma);outline-offset:2px}button.ok{background:#5fcf86;box-shadow:inset 0 3px #c4f8c6,inset 0 -5px #24784d}
+dl{margin:8px 0 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--ic)}dt,dd{margin:0;padding:10px 14px;border-bottom:2px solid var(--bg)}dt{color:var(--sis)}dd{font-weight:600}
+.u{background:#3a2716;padding:14px 16px;max-width:none}.g{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;margin:16px 0}.g div{flex:1 1 180px;background:var(--ic);padding:14px 16px}.g b{display:block;font:400 26px/1.1 "Jersey 10";color:var(--ye)}
+details{background:var(--ic);margin:10px 0;padding:0 16px}summary{min-height:48px;display:flex;align-items:center;cursor:pointer}summary b{font-size:23px}details[open]{padding-bottom:12px}
+@media(max-width:600px){dl{grid-template-columns:1fr}dt{border:0;padding-bottom:0}h2{font-size:32px}}
+@media(max-width:600px){header img{max-height:none;height:auto}}
+</style></head><body>
+<header><img src="rehber-kapak.jpg" width="1024" height="500" alt="DraBornCraft Pixel tanıtım görseli: voksel logo ve karakter"><div class="w"><h1>Google Play yükleme rehberi</h1><p>Sırayla ilerle, biten adımı işaretle. Metinleri kopyalayıp yapıştırman yeter. Play Console menüleri dile göre değiştiği için İngilizce adları da yazdım.</p><p id="ilerle" style="padding-bottom:22px;color:var(--ye)"></p></div></header>
+<nav aria-label="Adımlar"><div class="w" id="nav"></div></nav>
+<main>
+<section id="hazirlik" data-n="Hazırlık"><div class="w"><div class="b"><h2>Başlamadan önce</h2></div>
+<h3>Elindeki dosyalar</h3><ul><li><b>DraBornCraft-Pixel-v0.5-google-play.aab</b>: Google'a yüklenecek paket.</li><li><b>magaza-gorselleri.zip</b>: simge, öne çıkan görsel ve 8 ekran görüntüsü.</li><li><b>denetim-kodu.txt</b>: oyundaki bildirimleri incelemen için. Kimseyle paylaşma.</li></ul>
+<h3>Hesabın ne zaman açıldı?</h3><p>Kişisel geliştirici hesabını 13 Kasım 2023'ten sonra açtıysan herkese açmadan önce kapalı test zorunlu: en az 12 kişi, 14 gün kesintisiz. Daha eski kişisel hesaplarda ve kurumsal hesaplarda bu şart yok. <a href="https://support.google.com/googleplay/android-developer/answer/14151465">Google'ın açıklaması</a></p>
+<h3>E-posta adresini dene</h3><p>Gizlilik sayfasında ve mağazada <b>support@draborneagle.com</b> yazıyor. Başka bir hesaptan bu adrese ileti gönder ve sana ulaştığını gör. Ulaşmıyorsa önce adresi aç.</p></div></section>
+
+<section id="olustur" data-n="Oluştur"><div class="w"><div class="b"><h2>Uygulamayı oluştur</h2></div>
+<p>Play Console'da "Uygulama oluştur" (Create app) düğmesine bas.</p><dl><dt>Uygulama adı</dt><dd>DraBornCraft Pixel</dd><dt>Varsayılan dil</dt><dd>Türkçe (tr-TR)</dd><dt>Uygulama ya da oyun</dt><dd>Oyun</dd><dt>Ücretsiz ya da ücretli</dt><dd>Ücretsiz</dd></dl><p>Geliştirici Programı Politikaları ve ABD ihracat yasaları kutularını okuyup işaretle.</p></div></section>
+
+<section id="yukle" data-n="AAB yükle"><div class="w"><div class="b"><h2>AAB dosyasını dahili teste yükle</h2></div>
+<ol><li>"Test et ve yayınla" bölümünde "Dahili test"i aç (Test and release, Testing, Internal testing).</li><li>"Yeni sürüm oluştur"a bas.</li><li>Uygulama imzalama sorulursa Google'ın oluşturduğu anahtarı seç. Önerilen seçenek budur.</li><li>AAB dosyasını yükle ve sürüm notunu yapıştır.</li><li>Test kullanıcıları sekmesinde kendi Gmail adresini ekle, sonra sürümü yayınla.</li><li>Verilen bağlantıyı telefonunda aç, oyunu Play'den kur ve dene.</li></ol>
+<p class="u"><b>Play'de sürüm "2 (0.4)" görünür.</b> Bu, Android kabuğunun numarası. İçindeki oyun v0.5.</p>
+<div class="k" data-t="Sürüm notu">&lt;tr-TR&gt;
+İlk Google Play sürümü. Aynı dünyayı 2D, 2.5D ve 3D olarak oyna, on bir dev bossla dövüş ve arkadaşlarınla aynı dünyaya bağlan.
+&lt;/tr-TR&gt;</div>
+<p>GitHub'daki APK telefonunda yüklüyse önce onu kaldırman gerekir, çünkü Play uygulamayı kendi anahtarıyla imzalar. Kaldırınca yalnız cihazdaki dünyalar silinir. Çevrimiçi hesabın ve dünyaların durur.</p></div></section>
+
+<section id="magaza" data-n="Mağaza"><div class="w"><div class="b"><h2>Mağaza girişini doldur</h2></div>
+<p>"Kullanıcı sayısını artır" bölümünde mağaza girişi (Grow users, Store presence, Store listings).</p>
+<div class="k" data-t="Uygulama adı">DraBornCraft Pixel</div>
+<div class="k" data-t="Kısa açıklama">Aynı dünyayı 2D, 2.5D ve 3D oyna. Üret, inşa et, dev bosslarla dövüş.</div>
+<div class="k" data-t="Tam açıklama">Prizma kırıldı ve dünya üç boyuta bölündü. Aynı dünyayı yandan 2D, eğik açıdan 2.5D ve karakterinin arkasından 3D olarak oyna. İstediğin an geçiş yap, çünkü bazı yollar yalnız bir boyutta açılır.
+
+Hayatta kal
+Odun ve taş topla, alet yap, ev kur, yemek bul. Beş farklı bölgeyi ve iki gizli diyarı keşfet. Hava karardığında her bölgenin kendi yaratıkları ortaya çıkar.
+
+On bir dev bossla dövüş
+Kök Kral Yggrath ormanı eğer. Kumun Altındaki Sarhazar çölü ikiye keser. Üç Yüzlü Mimar Oktaron her saldırısında dünyayı başka bir boyuta çevirir. Dünya Yutan Umbrax ağaçları ve taşları kendine çekerek büyür.
+
+Arkadaşlarınla oyna
+Hesap aç, arkadaşını adıyla ekle ve onun dünyasına tek dokunuşla katıl. Hesap açmak istemezsen kendi cihazında tek başına oynayabilirsin.
+
+Yaratıcı mod
+Bütün eşyalar açık, uçabilirsin ve hasar almazsın. İstediğin bossu bir sunaktan çağır.
+
+Neler var
+Kendi karakterini yaratma
+Oyundaki her şeyi gösteren 3D harita
+Nereye gideceğini gösteren yol gösterici
+Her boss için ayrı müzik
+İsteğe bağlı 2K doku paketi
+Görüntü kalitesi ve görüş mesafesi ayarları
+
+Oyunda reklam ve satın alma yok. Çevrimiçi oyunda sohbet vardır, rahatsız eden oyuncuyu oyunun içinden bildirebilir ve engelleyebilirsin.</div>
+<h3>Görseller</h3><dl><dt>Uygulama simgesi</dt><dd>simge-512.png</dd><dt>Öne çıkan grafik</dt><dd>one-cikan-1024x500.png</dd><dt>Telefon ekran görüntüleri</dt><dd>ekran-1 ile ekran-8 arası, bu sırayla</dd></dl>
+<h3>Mağaza ayarları</h3><dl><dt>Kategori</dt><dd>Macera (Adventure)</dd><dt>E-posta</dt><dd>support@draborneagle.com</dd><dt>Web sitesi</dt><dd>https://www.draborneagle.com/DraBornCraft-Pixel/</dd></dl>
+<h3>İngilizce çeviri</h3><p>İsteğe bağlı. Mağaza girişinde çeviri ekle, English (United States) seç. Oyunun içi Türkçe olduğu için metin bunu açıkça söylüyor.</p>
+<div class="k" data-t="Kısa açıklama, İngilizce">Play one world in 2D, 2.5D and 3D. Craft, build and fight giant bosses.</div>
+<div class="k" data-t="Tam açıklama, İngilizce">The Prism has shattered and split the world into three dimensions. Play the same world from the side in 2D, at an angle in 2.5D and from behind your character in 3D. Switch whenever you like, because some paths open in only one dimension.
+
+Survive
+Gather wood and stone, craft tools, build a home and find food. Explore five regions and two hidden realms. Each region has its own creatures, and many come out at night.
+
+Fight eleven giant bosses
+Yggrath bends the forest. Sarhazar cuts the desert in two. Oktaron turns the world into another dimension with every attack. Umbrax grows by pulling trees and stones into itself.
+
+Play with friends
+Create an account, add a friend by name and join their world with one tap. You can also play alone on your device without an account.
+
+Creative mode
+Every item is unlocked, you can fly and you take no damage. Summon any boss from an altar.
+
+The game has no ads and no purchases. Online play includes chat, and you can report and block players inside the game.
+
+The game's text is in Turkish.</div></div></section>
+
+<section id="formlar" data-n="Formlar"><div class="w"><div class="b"><h2>Uygulama içeriği formları</h2></div>
+<p>"İzle ve iyileştir", "Politika ve programlar", "Uygulama içeriği" (Monitor and improve, Policy and programs, App content). Yanıtlar oyunun bugünkü hâline göre yazıldı. Google soruların sırasını değiştirebilir.</p>
+<h3>Gizlilik politikası</h3><div class="k" data-t="Adres">https://www.draborneagle.com/DraBornCraft-Pixel/gizlilik.html</div>
+<h3>Kısa yanıtlar</h3><dl><dt>Reklam var mı?</dt><dd>Hayır</dd><dt>Reklam kimliği kullanılıyor mu?</dt><dd>Hayır</dd><dt>Haber, devlet ya da sağlık uygulaması mı?</dt><dd>Hayır</dd><dt>Finansal özellik var mı?</dt><dd>Yok</dd></dl>
+<h3>Uygulama erişimi</h3><p>"Bazı işlevler kısıtlı"yı seç, çünkü çevrimiçi oyun hesap ister. Önce oyunda inceleme için yeni bir hesap aç. Adını ve şifresini forma sen yaz, altına bu açıklamayı yapıştır.</p>
+<div class="k" data-t="İnceleme açıklaması">The game can be played without an account: tap the title screen, then tap "Hesapsız oyna" (Play without an account).
+Online play (friends, shared worlds, chat) needs a free account. Use the account above: open the "Giriş yap" tab, enter the player name and password, then tap "Giriş yap".
+To report or block a player, open the in-game menu and tap "Oyuncular".
+To delete the account, open "Ayarlar" (Settings) and tap "Hesabı sil".</div>
+<h3>Hedef kitle</h3><dl><dt>Yaş grupları</dt><dd>13-15, 16-17 ve 18 yaş üstü</dd></dl><p>13 yaş altını seçme. Çocuklara yönelik uygulamalarda sohbet ve veri için ek kurallar uygulanır. Google mağaza sayfasının çocukların da ilgisini çekip çekmeyeceğini sorarsa renkli blok grafikler yüzünden "Evet" daha dürüst yanıt olur.</p>
+<h3>İçerik derecelendirmesi</h3><dl><dt>Kategori</dt><dd>Oyun</dd><dt>Şiddet</dt><dd>Var: hayalî yaratıklara karşı, piksel çizimli</dd><dt>Kan, vahşet</dt><dd>Yok</dd><dt>Korku</dt><dd>Hafif: karanlıkta çıkan yaratıklar ve dev bosslar</dd><dt>Cinsellik, küfür, uyuşturucu, kumar</dt><dd>Yok</dd><dt>Oyuncular birbiriyle konuşabilir mi?</dt><dd>Evet, yazılı sohbet</dd><dt>Bildirme ve engelleme var mı?</dt><dd>Evet</dd><dt>Konum paylaşılıyor mu?</dt><dd>Hayır</dd><dt>Dijital satın alma var mı?</dt><dd>Hayır</dd></dl>
+<h3>Veri güvenliği</h3><dl><dt>Veri topluyor ya da paylaşıyor mu?</dt><dd>Evet, topluyor. Paylaşmıyor.</dd><dt>Aktarım sırasında şifreli mi?</dt><dd>Evet</dd><dt>Hesap açma yöntemi</dt><dd>Kullanıcı adı ve şifre</dd><dt>Kullanıcı silme isteyebilir mi?</dt><dd>Evet</dd></dl>
+<div class="k" data-t="Hesap silme adresi">https://www.draborneagle.com/DraBornCraft-Pixel/hesap-sil.html</div>
+<p>Yalnız şu dört türü işaretle. Hepsi için: toplanıyor, paylaşılmıyor, geçici işlenmiyor, kullanıcı için isteğe bağlı (hesapsız oynanabilir).</p>
+<dl><dt>Kişisel bilgiler: Kullanıcı kimlikleri</dt><dd>Oyuncu adı. Amaç: uygulama işlevi, hesap yönetimi</dd><dt>Mesajlar: Diğer uygulama içi mesajlar</dt><dd>Sohbet ve bildirimler. Amaç: uygulama işlevi, güvenlik</dd><dt>Uygulama etkinliği: Kullanıcının oluşturduğu diğer içerik</dt><dd>Dünyalar ve yapılar. Amaç: uygulama işlevi</dd><dt>Uygulama etkinliği: Diğer işlemler</dt><dd>İlerleme, seviye, son çevrimiçi zamanı. Amaç: uygulama işlevi</dd></dl></div></section>
+
+<section id="test" data-n="Kapalı test"><div class="w"><div class="b"><h2>Kapalı test ve herkese açma</h2></div>
+<p>Bu adım yalnız 13 Kasım 2023'ten sonra açılan kişisel hesaplarda zorunlu.</p>
+<div class="g"><div><b>En az 12 kişi</b>Gmail adreslerini listeye ekle, katılma bağlantısını gönder.</div><div><b>14 gün</b>Aynı 12 kişi teste kesintisiz kayıtlı kalmalı.</div><div><b>Başvuru</b>Süre dolunca panelden üretim erişimi iste.</div></div>
+<p>Birkaç kişi ayrılabilir, bu yüzden 15 ile 20 kişi bulman iyi olur. Dahili testteki kişiler bu sayıya girmez. Google başvuruda testi sorar. Aşağıdaki taslağı gerçek testinde olanlara göre düzenle, yaşanmamış bir şeyi yazma.</p>
+<div class="k" data-t="Başvuru taslağı">Test kullanıcılarını arkadaşlarımdan ve oyunumu izleyen kişilerden buldum. Hesap açmayı, birlikte oynamayı, boss dövüşlerini ve farklı telefonlarda akıcılığı denediler.
+Aldığım geri bildirimler: (buraya yaz)
+Bu geri bildirimlere göre yaptığım değişiklikler: (buraya yaz)
+Oyun 13 yaş ve üstü, hayatta kalma ve üretim oyunu seven oyuncular için. Farkı, aynı dünyanın 2D, 2.5D ve 3D olarak oynanabilmesi.</div>
+<p>Onaydan sonra "Üretim" (Production) bölümünde ülkeleri seç, test ettiğin sürümü üretime taşı ve incelemeye gönder.</p></div></section>
+
+<section id="guncelle" data-n="Güncelleme"><div class="w"><div class="b"><h2>AAB göndermeden güncelleme</h2></div>
+<p>Bu sistem hazır. Play sürümü her açılışta GitHub'daki yayına bakar ve yalnız değişen paketi indirir. Çoğu güncelleme yaklaşık 2 MB tutar.</p>
+<div class="g"><div><b>Kodu gönder</b>Telefondan GitHub'a gönder ya da benden iste.</div><div><b>GitHub derler</b>"Yayın" akışı test eder ve yaklaşık iki dakikada yayınlar.</div><div><b>Oyun yenilenir</b>Oyuncu oyunu açınca yeni sürüm iner.</div></div>
+<h3>AAB gerekmez</h3><ul><li>Yeni boss, eşya, dünya, müzik, düğme ya da sayfa</li><li>Hata düzeltmesi ve denge ayarı</li><li>Sunucu değişikliği</li></ul>
+<h3>Yeni AAB gerekir</h3><ul><li>Android kodu, izin, uygulama simgesi ya da adı değişirse</li><li>Google hedef Android sürümünü yükseltirse, bu genellikle yılda bir olur</li></ul>
+<p>Yeni AAB'yi de GitHub üretir: Actions, "Yayın", son çalıştırma, Artifacts, <b>google-play-aab</b>.</p>
+<p class="u">Sunucudan gelen güncelleme de Play kurallarına uymak zorunda. Reklam, satın alma, yeni bir veri türü ya da daha sert içerik eklersen önce Play Console formlarını ve gizlilik sayfasını güncelle.</p></div></section>
+
+<section id="sonra" data-n="Sonrası"><div class="w"><div class="b"><h2>Yayından sonra senin görevlerin</h2></div>
+<ul><li><b>Bildirimleri incele.</b> Oyunda Ayarlar'ı aç, "Denetçi girişi"ne dokun ve denetim kodunu yaz. Sohbeti olan oyunlarda Google bildirimlere yanıt verilmesini bekler.</li><li><b>E-postaları yanıtla.</b> Google ve oyuncular mağazadaki adrese yazar.</li><li><b>GitHub APK'sını kaydet.</b> APK'yı da dağıtmaya devam edeceksen Play Console'daki Android geliştirici doğrulaması sayfasında APK anahtarını ek anahtar olarak tanıt. Bu şart 30 Eylül 2026'da Brezilya, Endonezya, Singapur ve Tayland'da başladı, 2027'de her yere yayılıyor. <a href="https://support.google.com/googleplay/android-developer/answer/16984799">Google'ın açıklaması</a></li></ul>
+<div class="k" data-t="APK anahtarının SHA-256 parmak izi">07:38:A0:EB:73:19:99:90:D0:67:DD:8C:29:DF:21:FD:92:5D:03:22:0F:1D:1A:B6:67:63:5B:E9:90:D5:6B:58</div></div></section>
+</main>
+<script>
+{
+  const KEY = 'dbcp-play-rehber', secs = [...document.querySelectorAll('section')]; let done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* kayıt kapalı */ }
+  const say = () => { document.getElementById('ilerle').textContent = `${secs.filter((s) => done[s.id]).length} / ${secs.length} adım bitti`; };
+  document.getElementById('nav').innerHTML = secs.map((s) => `<a href="#${s.id}">${s.dataset.n}</a>`).join('');
+  for (const s of secs) { const l = document.createElement('label'), i = document.createElement('input'); i.type = 'checkbox'; i.id = 'bitti-' + s.id; i.checked = !!done[s.id]; l.append(i, 'Bu adım bitti'); s.querySelector('.b').append(l); i.onchange = () => { done[s.id] = i.checked; try { localStorage.setItem(KEY, JSON.stringify(done)); } catch { /* kayıt kapalı */ } say(); }; }
+  for (const k of document.querySelectorAll('.k')) { const t = k.innerHTML.replace(/<(\/?)tr-tr>/gi, '&lt;$1tr-TR&gt;'); k.innerHTML = `<div class="b"><span>${k.dataset.t}</span><button type="button">Kopyala</button></div><div>${t}</div>`; const b = k.querySelector('button'), m = k.lastElementChild; b.onclick = async () => { try { await navigator.clipboard.writeText(m.textContent); b.textContent = 'Kopyalandı'; b.classList.add('ok'); } catch { getSelection().selectAllChildren(m); b.textContent = 'Seçildi, kopyala'; } setTimeout(() => { b.textContent = 'Kopyala'; b.classList.remove('ok'); }, 2200); }; }
+  say();
+}
+</script></body></html>
