@@ -3,14 +3,14 @@ import { ITEMS, RECIPES, ANY, TIERS } from './items.js';
 
 /** Doğadan toplananlar: nereden (b: blok anahtarları), en az hangi kazma (t), nasıl. */
 export const SRC = {
-  LOG: { b: ANY.LOG, n: 'Ağaç', h: 'Gövdesine basılı tut.' },
+  LOG: { b: ANY.LOG, n: 'Ağaç', h: 'Gövdesine basılı tut.', biome: 0 },
   ROCK: { b: ['STONE', 'COBBLE', 'BASALT', 'INKSTONE', 'CLOUDSTONE', 'REDROCK', 'MOSS_STONE'], t: 1, n: 'Taş', h: 'Kazmanla kaz.' },
   coal: { b: ['COAL_ORE'], t: 1, n: 'Kömür damarı', h: 'Taşın içinde olur. 2D’de parlar.' },
   raw_copper: { b: ['COPPER_ORE'], t: 1, n: 'Bakır damarı', h: 'Taşın içinde olur. 2D’de parlar.' },
   raw_iron: { b: ['IRON_ORE'], t: 2, n: 'Demir damarı', h: 'Derinde ve mağaralarda olur.' },
   ember: { b: ['EMBER_ORE'], t: 3, n: 'Kor damarı', h: 'Küllü diyarda, yanardağın çevresinde olur.', biome: 4 },
   crystal: { b: ['CRYSTAL_ORE'], t: 4, n: 'Kristal damarı', h: 'Çok derinde olur.' },
-  fiber: { b: ['TALLGRASS', 'FERN', 'REEDS', 'INKGRASS_T', 'SKYGRASS_T', 'SWAMPGRASS_T'], n: 'Uzun ot', h: 'Biç, lif düşer.' },
+  fiber: { b: ['TALLGRASS', 'FERN', 'REEDS', 'INKGRASS_T', 'SKYGRASS_T', 'SWAMPGRASS_T'], n: 'Uzun ot', h: 'Biç, lif düşer.', biome: 0 },
   SAND: { b: ['SAND'], n: 'Kum', h: 'Kürekle hızlı kazılır.' }, CLAY: { b: ['CLAY'], n: 'Kil', h: 'Kürekle hızlı kazılır.' },
   essence: { hunt: 1, h: 'Gece canavarlarından düşer.' }, feather: { hunt: 1, h: 'Kuşlardan düşer.' }, hide: { hunt: 1, h: 'Geyik ve kurtlardan düşer.' },
 };

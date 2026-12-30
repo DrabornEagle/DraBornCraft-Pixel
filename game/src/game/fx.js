@@ -90,9 +90,13 @@ export class Remote {
 /** Sayılar, isimler ve işaretler için piksel yazılı 2B katman */
 export class Overlay {
   constructor(parent) { this.c = document.createElement('canvas'); this.c.className = 'ovl'; parent.append(this.c); this.x = this.c.getContext('2d'); this.n = []; this.v = new THREE.Vector3(); }
-  resize() { this.k = Math.min(2, devicePixelRatio || 1); this.c.width = innerWidth * this.k; this.c.height = innerHeight * this.k; }
+  resize() { this.mem = null; this.k = Math.min(2, devicePixelRatio || 1); this.c.width = innerWidth * this.k; this.c.height = innerHeight * this.k; }
   number(x, y, z, t, c, big) { this.n.push({ x: x + rand(-0.3, 0.3), y, z, t, c, big, a: 0, vx: rand(-0.6, 0.6) }); if (this.n.length > 50) this.n.shift(); }
   proj(cam, x, y, z) { const v = this.v.set(x, y, z).project(cam); return v.z > 1 || v.z < -1 ? null : [(v.x + 1) / 2 * this.c.width, (1 - v.y) / 2 * this.c.height]; }
-  text(t, x, y, size, col, al = 1, align = 'center') { const c = this.x; c.globalAlpha = al; c.font = `700 ${size * this.k}px Jersey, sans-serif`; c.textAlign = align; c.lineJoin = 'round'; c.lineWidth = size * this.k * 0.24; c.strokeStyle = 'rgba(8,18,20,.85)'; c.strokeText(t, x, y); c.fillStyle = col; c.fillText(t, x, y); c.globalAlpha = 1; }
-  frame(dt, cam) { const c = this.x; c.clearRect(0, 0, this.c.width, this.c.height); for (const q of this.n) { q.a += dt * 1.15; if (q.a >= 1) continue; const p = this.proj(cam, q.x + q.vx * q.a, q.y + 1.5 * (1 - (1 - q.a) ** 3), q.z); if (!p) continue; const s = (q.big ? 30 : 20) * (q.a < 0.12 ? 0.6 + q.a * 6 : 1.3 - 0.3 * Math.min(1, (q.a - 0.12) * 5)); this.text(q.t, p[0], p[1], s, q.c, q.a > 0.65 ? (1 - q.a) / 0.35 : 1); } this.n = this.n.filter((q) => q.a < 1); }
+  /** Yazı bir kez çizilip saklanır; her karede yeniden konturlamak telefonda pahalı. */
+  text(t, x, y, size, col, al = 1, sc = 1) {
+    const M = (this.mem ??= new Map()), key = size + col + t; let q = M.get(key); if (!q) { const px = size * this.k, f = `700 ${px}px Jersey, sans-serif`; this.x.font = f; const w = Math.ceil(this.x.measureText(t).width + px * 0.6), hh = Math.ceil(px * 1.6); const cv = document.createElement('canvas'); cv.width = w; cv.height = hh; const c = cv.getContext('2d'); c.font = f; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = px * 0.24; c.strokeStyle = 'rgba(8,18,20,.85)'; c.strokeText(t, w / 2, px * 1.15); c.fillStyle = col; c.fillText(t, w / 2, px * 1.15); q = { cv, w, h: hh, b: px * 1.15 }; if (M.size > 90) M.delete(M.keys().next().value); M.set(key, q); } else if (M.size > 60) { M.delete(key); M.set(key, q); }
+    const c = this.x; c.globalAlpha = al; if (sc === 1) c.drawImage(q.cv, Math.round(x - q.w / 2), Math.round(y - q.b)); else c.drawImage(q.cv, x - q.w * sc / 2, y - q.b * sc, q.w * sc, q.h * sc); c.globalAlpha = 1;
+  }
+  frame(dt, cam) { const c = this.x; c.clearRect(0, 0, this.c.width, this.c.height); for (const q of this.n) { q.a += dt * 1.15; if (q.a >= 1) continue; const p = this.proj(cam, q.x + q.vx * q.a, q.y + 1.5 * (1 - (1 - q.a) ** 3), q.z); if (!p) continue; const s = q.a < 0.12 ? 0.6 + q.a * 6 : 1.3 - 0.3 * Math.min(1, (q.a - 0.12) * 5); this.text(q.t, p[0], p[1], q.big ? 32 : 22, q.c, q.a > 0.65 ? (1 - q.a) / 0.35 : 1, s * 0.92); } this.n = this.n.filter((q) => q.a < 1); }
 }
