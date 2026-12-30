@@ -5,4 +5,8 @@
     <string name="old_text">Oyun, Android System WebView 105 ya da daha yenisini istiyor. Google Play\'den güncelledikten sonra oyunu yeniden aç.</string>
     <string name="old_go">Güncelle</string>
     <string name="old_try">Yine de dene</string>
+    <string name="gone_title">Oyun açılamadı</string>
+    <string name="gone_text">Görüntü üç kez durdu. Açık uygulamaları kapatıp bellek boşalttıktan sonra yeniden dene.</string>
+    <string name="gone_go">Yeniden dene</string>
+    <string name="gone_stop">Kapat</string>
 </resources>

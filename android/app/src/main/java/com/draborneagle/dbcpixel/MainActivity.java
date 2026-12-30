@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
     private WebView web;
     private Patcher patcher;
     private boolean waitInstall;
+    /** Görüntü sürecinin üst üste kaç kez kapandığı. Launcher açılınca sıfırlanır. */
+    private static volatile int gone;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -69,7 +71,7 @@ public class MainActivity extends Activity {
         } catch (IOException | JSONException e) {
             throw new IllegalStateException("Oyun dosyaları okunamadı", e);
         }
-        if (webViewMajor() < MIN_WEBVIEW) askWebView(); else open();
+        if (webViewMajor() < MIN_WEBVIEW) askWebView(); else if (gone > 2) askRetry(); else open();
     }
 
     private void open() {
@@ -100,7 +102,7 @@ public class MainActivity extends Activity {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
         setContentView(web);
         immersive();
-        web.loadUrl(HOME + "index.html");
+        web.loadUrl(HOME + (gone > 0 ? "index.html?guvenli=1" : "index.html"));
     }
 
     // ---- oyun dosyaları ----
@@ -132,7 +134,8 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
-            Log.w(TAG, "Görüntü süreci kapandı, oyun yeniden açılıyor");
+            gone++;
+            Log.w(TAG, "Görüntü süreci kapandı (" + gone + "), oyun yeniden açılıyor");
             web = null;
             v.destroy();
             recreate();
@@ -199,7 +202,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void booted() { work.execute(() -> { try { patcher.proven(); } catch (IOException | JSONException e) { Log.w(TAG, e); } }); }
+        public void booted() { gone = 0; work.execute(() -> { try { patcher.proven(); } catch (IOException | JSONException e) { Log.w(TAG, e); } }); }
 
         @JavascriptInterface
         public void installApk() { task(MainActivity.this::install); }
@@ -272,6 +275,13 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(R.string.old_title).setMessage(R.string.old_text).setCancelable(false)
             .setPositiveButton(R.string.old_go, (d, w) -> { view(Uri.parse("https://play.google.com/store/apps/details?id=" + id)); finish(); })
             .setNegativeButton(R.string.old_try, (d, w) -> open()).show();
+    }
+
+    /** Belleği yetmeyen cihazda sonsuza kadar yeniden açmak yerine oyuncuya sorar. */
+    private void askRetry() {
+        new AlertDialog.Builder(this).setTitle(R.string.gone_title).setMessage(R.string.gone_text).setCancelable(false)
+            .setPositiveButton(R.string.gone_go, (d, w) -> { gone = 1; open(); })
+            .setNegativeButton(R.string.gone_stop, (d, w) -> { gone = 0; finish(); }).show();
     }
 
     private void view(Uri u) { try { startActivity(new Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException e) { Log.w(TAG, "Bağlantıyı açacak uygulama yok"); } }

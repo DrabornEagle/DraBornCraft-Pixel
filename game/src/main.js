@@ -6,7 +6,7 @@ import { Stage } from './launcher/stage.js';
 import { Launcher } from './launcher/launcher.js';
 import { upd } from './launcher/update.js';
 import { installFrames } from './ui/frames.js';
-import { loadCfg, ls, idb } from './core/store.js';
+import { loadCfg, saveCfg, ls, idb } from './core/store.js';
 import { api } from './net/api.js';
 import { Room } from './net/room.js';
 import { audio } from './audio/audio.js';
@@ -21,10 +21,10 @@ async function start(kind, a) {
   let why = ''; const back = () => { game = window.g = null; document.body.classList.remove('ingame'); openLauncher(why); }; ui.dispose(); stage.dispose(); ui = stage = null; document.body.classList.add('ingame');
   game = window.g = new Game({ engine, root: document.body, cfg, look, name, ...o, onLoad: (r) => { if (game) game.hud.lb.style.transform = `scaleX(${r})`; }, onReady: () => { window.READY = 1; }, onExit: back, onKicked: (w) => { why = w; if (game?.live) { game.dispose(); back(); } } });
 }
-const loop = (n) => { requestAnimationFrame(loop); const dt = Math.min(0.1, (n - t) / 1000); t = n; if (game) game.update(dt); else if (stage) { stage.update(dt); ui.frame(); } window.FR = (window.FR || 0) + 1; };
+const loop = (n) => { requestAnimationFrame(loop); const raw = (n - t) / 1000, dt = Math.min(0.1, raw); t = n; engine.smart = cfg.smart ?? true; engine.pace(raw); if (game) game.update(dt); else if (stage) { stage.update(dt); ui.frame(); } window.FR = (window.FR || 0) + 1; };
 async function main() {
-  installFrames(); cfg = loadCfg(); audio.volumes(cfg); const cv = document.getElementById('view'); try { engine = new Engine(cv, cfg.quality); } catch { step(1, 'Bu tarayıcı WebGL 2 açamıyor. Tarayıcını güncelle ya da donanım hızlandırmayı aç.'); boot.classList.add('bad'); return; }
-  addEventListener('resize', () => engine.resize()); step(0.15); await Promise.all([packs.apply(cfg.pack || 'base'), document.fonts.load('600 20px Jersey'), document.fonts.load('400 16px Barlow'), document.fonts.load('600 16px Barlow')]); step(0.5); openLauncher('', true); upd.check(); setInterval(() => { if (!game && !document.hidden) upd.check(); }, 600000); t = performance.now(); requestAnimationFrame(loop);
+  installFrames(); cfg = loadCfg(); let note = ''; if (/[?&]guvenli=1/.test(location.search)) { cfg.quality = 'low'; saveCfg(cfg); note = 'Görüntü durduğu için kalite Performans’a alındı. Ayarlar’dan değiştirebilirsin.'; } audio.volumes(cfg); const cv = document.getElementById('view'); try { engine = new Engine(cv, cfg.quality); } catch { step(1, 'Bu tarayıcı WebGL 2 açamıyor. Tarayıcını güncelle ya da donanım hızlandırmayı aç.'); boot.classList.add('bad'); return; }
+  addEventListener('resize', () => engine.resize()); step(0.15); await Promise.all([packs.apply(cfg.pack || 'base'), document.fonts.load('600 20px Jersey'), document.fonts.load('400 16px Barlow'), document.fonts.load('600 16px Barlow')]); step(0.5); openLauncher(note, true); upd.check(); setInterval(() => { if (!game && !document.hidden) upd.check(); }, 600000); t = performance.now(); requestAnimationFrame(loop);
 }
 addEventListener('contextmenu', (e) => { if (e.target.id === 'view') e.preventDefault(); }); window.onNativeBack = () => { if (game) { if (game.hud.open) game.hud.close(); else game.hud.show('pause'); return true; } if (ui?.modal) { ui.modal.remove(); ui.modal = null; return true; } if (ui?.screen === 'lobby' && ui.tab !== 'play') { ui.go('play'); return true; } return false; }; window.onNativePause = () => { game?.save(); };
 main().catch((e) => { console.error(e); step(1, 'Oyun açılamadı. Sayfayı yenile; sürerse tarayıcı önbelleğini temizle.'); boot?.classList.add('bad'); });

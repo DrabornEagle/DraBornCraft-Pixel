@@ -4,6 +4,7 @@ import { Post } from './post.js';
 import { clamp, lerp, smooth, damp, dampAngle, angDiff, easeInOut, sstep, TAU } from '../core/util.js';
 import { BIOMES } from '../world/const.js';
 
+const SCALE = [1, 0.85, 0.72, 0.6];
 export const QUALITY = {
   low: { name: 'Performans (720p)', h: 720, msaa: 0, pbr: false, hq: false, shadow: 1024, radius: 5, bloom: true, relief: 10 },
   std: { name: 'Full HD (1080p)', h: 1080, msaa: 2, pbr: true, hq: false, shadow: 2048, radius: 7, bloom: true, relief: 8 },
@@ -72,11 +73,18 @@ export class Engine {
     this.shCam = new THREE.OrthographicCamera(-46, 46, 46, -46, 1, 220); this.shCam.layers.set(1); this.parts = new Particles(this.scene); this.time = 0; this.day = 0.36; this.biome = BIOMES[0]; this.mix = { a: new THREE.Color(), b: new THREE.Color(), f: new THREE.Color(), g: new THREE.Vector3(1, 1, 1) }; this.lights = []; this.fx = { rift: 0, hurt: 0, fade: 0, fadeT: 0, cold: 0, water: 0 }; this.storm = 0; this.stormC = new THREE.Color(0x1a0f16); this.tint = null; this.setQuality(q); this.quarter = 0;
   }
   setQuality(q) {
-    this.qname = q; this.q = QUALITY[q] || QUALITY.std; this.shRT?.dispose(); const s = this.q.shadow; const d = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; this.shRT = new THREE.WebGLRenderTarget(s, s, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); G.uShadow.value = d; this.resize();
+    this.step = 0; this.pc = null; this.qname = q; this.q = QUALITY[q] || QUALITY.std; this.shRT?.dispose(); const s = this.q.shadow; const d = new THREE.DepthTexture(s, s, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; this.shRT = new THREE.WebGLRenderTarget(s, s, { depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); G.uShadow.value = d; this.resize();
   }
   resize(w = innerWidth, h = innerHeight) {
-    this.cw = w; this.ch = h; const dpr = Math.min(window.devicePixelRatio || 1, 3); const nh = Math.min(this.q.h * (w < h ? 1.5 : 1), Math.max(h * dpr, this.q.h * 0.999 >= 1080 && !matchMedia('(pointer: coarse)').matches ? 1080 : h * dpr)); const k = nh / h; const W = Math.round(w * k), Hh = Math.round(h * k);
+    this.cw = w; this.ch = h; const dpr = Math.min(window.devicePixelRatio || 1, 3); const nh = Math.min(this.q.h * (w < h ? 1.5 : 1), Math.max(h * dpr, this.q.h * 0.999 >= 1080 && !matchMedia('(pointer: coarse)').matches ? 1080 : h * dpr)); const k = nh / h * SCALE[this.step || 0]; const W = Math.round(w * k), Hh = Math.round(h * k);
     this.r.setSize(W, Hh, false); this.post.resize(W, Hh, this.q.msaa); this.rig.cam.aspect = w / h; this.W = W; this.H = Hh;
+  }
+  /** Akıllı çözünürlük: kare hızı düşerse iç çözünürlüğü kademeli indirir, rahatlayınca geri çıkar. İndirmek işe yaramazsa darboğaz ekran kartı değildir, eski çözünürlüğe döner. */
+  pace(dt) {
+    const p = (this.pc ||= { t: 0, n: 0, prev: 0, skip: 2, wait: 0, ok: 0, need: 8 }); if (!this.smart) { if (this.step) { this.step = 0; this.resize(); } return; } if (dt > 0.25) { p.t = p.n = 0; p.skip = Math.max(p.skip, 1); return; }
+    p.t += dt; if (++p.n < 12 || p.t < 1.6) return; const a = p.t / p.n; p.t = p.n = 0; if (p.skip > 0) { p.skip--; return; } p.wait--; const go = (d) => { this.step += d; p.skip = 1; p.ok = 0; this.resize(); };
+    if (p.prev) { const r = a / p.prev; p.prev = 0; if (r > 0.93) { p.wait = 40; go(-1); return; } }
+    if (a > 1 / 44 && p.wait <= 0 && (this.step || 0) < SCALE.length - 1) { p.prev = a; this.step ||= 0; go(1); } else if (a < 1 / 55 && this.step) { if (++p.ok >= p.need) { p.need = Math.min(64, p.need * 2); go(-1); } } else p.ok = 0;
   }
   light(x, y, z, r, color, k = 1) { this.lights.push({ x, y, z, r, c: color, k }); }
   _env(dt) {
