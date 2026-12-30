@@ -6,8 +6,12 @@ Son güncelleme: 2026-12-30
 
 - v0.1 (Android kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 8 muhafız, 13 müzik, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
 - Sunucu canlı: `https://draborncraft-pixel.draborneagle.workers.dev` (`/health` ile bakılır).
-- Yayınlar bu deponun GitHub Releases sayfasında. `manifest.json` son oyun paketlerini ve APK'yı gösterir.
+- İmzalı APK `indir/` klasöründe. Oyun paketleri GitHub Releases sayfasına `Yayın` akışıyla çıkar, `manifest.json` son paketleri ve APK'yı gösterir.
 - Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker.
+
+## İlk yayın (bir kez)
+
+GitHub'da Actions, "Yayın", "Run workflow". Bu ilk çalıştırma v0.1 yayınını açar ve `indir/` klasöründeki APK'yı ekler. O zamana kadar gönderimler yalnız test edilir ve derlenir, launcher'lar içlerindeki sürümle çalışır.
 
 ## Güncelleme nasıl yayınlanır
 
@@ -25,7 +29,7 @@ Android kodu değişmedikçe gerekmez. Gerekirse `android/app/build.gradle` içi
 - `DBC_STORE_PASSWORD`, `DBC_KEY_PASSWORD`: şifre
 - `DBC_KEY_ALIAS`: `draborncraft`
 
-Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üretilmez.
+Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üretilmez. Bilgisayarda imzalanmış APK'yı `indir/DraBornCraft-Pixel-v<versionName>.apk` adıyla koymak da yeter. Yeni APK'dan sonra README'deki indirme bağlantısını güncelle.
 
 ## Sunucu
 

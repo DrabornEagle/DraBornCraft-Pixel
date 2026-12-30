@@ -11,6 +11,7 @@ Oturum başında DEVAM.md dosyasını oku. Her iş bitince DEVAM.md'yi güncelle
 - `game/`: oyun (three.js, düz JS modülleri, Vite). `src/world` dünya, `src/game` oynanış, `src/boss` muhafızlar, `src/launcher` launcher, `src/net` sunucu istemcisi, `src/render` motor.
 - `server/`: Cloudflare Worker `draborncraft-pixel` (Durable Object: `Hub` hesaplar, `WorldRoom` dünyalar).
 - `android/`: WebView kabuğu ve yamacı (`Patcher.java`). Bağımlılık yok.
+- `indir/`: README'nin gösterdiği imzalı APK.
 - `tools/`: müzik (`music/`), simge ve README görselleri (`art/`), yayın paketleme (`release.mjs`, `publish.mjs`).
 
 ## Komutlar

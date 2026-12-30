@@ -8,7 +8,7 @@ Topla, üret, inşa et. Sekiz dev muhafızla dövüş. Arkadaşınla aynı düny
 Tarayıcıda ve Android’de, ücretsiz ve reklamsız.
 
 <a href="https://www.draborneagle.com/DraBornCraft-Pixel/"><img src="docs/img/oyna.svg" height="70" alt="Tarayıcıda oyna"></a>
-<a href="https://github.com/DrabornEagle/DraBornCraft-Pixel/releases/latest"><img src="docs/img/apk.svg" height="70" alt="Android APK indir"></a>
+<a href="https://github.com/DrabornEagle/DraBornCraft-Pixel/raw/HEAD/indir/DraBornCraft-Pixel-v0.1.apk"><img src="docs/img/apk.svg" height="70" alt="Android APK indir"></a>
 
 <img src="docs/img/serit.svg" width="100%" alt="">
 

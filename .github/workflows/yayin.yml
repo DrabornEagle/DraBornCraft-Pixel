@@ -1,0 +1,72 @@
+# Her oyun güncellemesinde testleri çalıştırır, oyunu derler ve GitHub yayınını günceller.
+# Android launcher ile web eşitlemesi aynı manifest.json dosyasını okur, yani itmek yayınlamaya yeter.
+# İlk yayını sen başlatırsın: Actions, "Yayın", "Run workflow". O zamana kadar gönderimler yalnız test edilir ve derlenir.
+name: Yayın
+on:
+  workflow_dispatch:
+  push:
+    paths: ['game/**', 'android/**', 'tools/release.mjs', '.github/workflows/yayin.yml']
+permissions:
+  contents: write
+concurrency:
+  group: yayin
+  cancel-in-progress: false
+jobs:
+  yayin:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HAS_KEY: ${{ secrets.DBC_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: game/package-lock.json }
+      - name: Testler ve derleme
+        working-directory: game
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          BUILD_ID="$(date -u +%y%m%d.%H%M)" npm run build
+      - name: Son yayını oku
+        id: son
+        run: |
+          if gh release download --repo "$GITHUB_REPOSITORY" --pattern manifest.json --output son.json; then echo "yayinla=true" >> "$GITHUB_OUTPUT"
+          else echo '{}' > son.json; echo "yayinla=${{ github.event_name == 'workflow_dispatch' }}" >> "$GITHUB_OUTPUT"; fi
+          node tools/release.mjs --eski son.json
+      - name: APK gerekli mi
+        id: apk
+        run: |
+          code=$(grep -oP 'versionCode \K\d+' android/app/build.gradle); old=$(node -p "require('./son.json').apk?.code || 0")
+          hazir="indir/DraBornCraft-Pixel-v$(grep -oP "versionName '\K[^']+" android/app/build.gradle).apk"
+          echo "kod $code, yayındaki $old, anahtar $HAS_KEY, hazır $hazir"
+          if [ "$code" -le "$old" ]; then exit 0; fi
+          if [ -f "$hazir" ]; then node tools/release.mjs --apk "$hazir"
+          elif [ "$HAS_KEY" = true ]; then echo "yap=true" >> "$GITHUB_OUTPUT"
+          else echo "::warning::Yeni APK için DBC_KEYSTORE_B64, DBC_STORE_PASSWORD, DBC_KEY_ALIAS ve DBC_KEY_PASSWORD gizli değerleri gerekli. Oyun güncellemesi yine de yayınlanıyor."; fi
+      - uses: actions/setup-java@v5
+        if: steps.apk.outputs.yap == 'true'
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v5
+        if: steps.apk.outputs.yap == 'true'
+        with: { gradle-version: '8.14.3' }
+      - name: İmzalı APK
+        if: steps.apk.outputs.yap == 'true'
+        working-directory: android
+        env:
+          DBC_KEYSTORE_B64: ${{ secrets.DBC_KEYSTORE_B64 }}
+          DBC_STORE_PASSWORD: ${{ secrets.DBC_STORE_PASSWORD }}
+          DBC_KEY_ALIAS: ${{ secrets.DBC_KEY_ALIAS }}
+          DBC_KEY_PASSWORD: ${{ secrets.DBC_KEY_PASSWORD }}
+        run: |
+          export DBC_KEYSTORE="$RUNNER_TEMP/imza.jks"; echo "$DBC_KEYSTORE_B64" | base64 -d > "$DBC_KEYSTORE"
+          gradle --no-daemon testDebugUnitTest assembleRelease
+          rm -f "$DBC_KEYSTORE"; cd .. && node tools/release.mjs --apk android/app/build/outputs/apk/release/app-release.apk
+      - name: Yayınla
+        if: steps.son.outputs.yayinla == 'true'
+        run: node tools/publish.mjs
+      - name: İlk yayın bekliyor
+        if: steps.son.outputs.yayinla != 'true'
+        run: echo "::notice::Testler ve derleme tamam. İlk yayın için bu akışı Run workflow ile bir kez başlat."
+
