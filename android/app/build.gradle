@@ -7,10 +7,10 @@ if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
 def secret = { name, env -> keys.getProperty(name) ?: System.getenv(env) }
 
 android {
-    namespace 'com.draborneagle.dbcpixel'
+    namespace 'com.draborneagle.draborncraft'
     compileSdk 36
     defaultConfig {
-        applicationId 'com.draborneagle.dbcpixel'
+        applicationId 'com.draborneagle.draborncraft'
         minSdk 26
         targetSdk 36
         versionCode 1

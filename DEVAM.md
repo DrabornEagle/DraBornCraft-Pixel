@@ -6,6 +6,7 @@ Son güncelleme: 2026-12-30
 
 - v0.1 (Android kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 8 muhafız, 13 müzik, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
 - Sunucu canlı: `https://draborncraft-pixel.draborneagle.workers.dev` (`/health` ile bakılır).
+- Android paket adı `com.draborneagle.draborncraft` (30 Aralık 2026'da `com.draborneagle.dbcpixel` yerine geçti). Varsayılan dal `claude/draborncraft`.
 - İmzalı APK `indir/` klasöründe. Oyun paketleri GitHub Releases sayfasına `Yayın` akışıyla çıkar, `manifest.json` son paketleri ve APK'yı gösterir.
 - Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker.
 

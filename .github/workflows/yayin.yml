@@ -42,8 +42,8 @@ jobs:
           hazir="indir/DraBornCraft-Pixel-v$(grep -oP "versionName '\K[^']+" android/app/build.gradle).apk"
           echo "kod $code, yayındaki $old, anahtar $HAS_KEY, hazır $hazir"
           if [ "$code" -le "$old" ]; then exit 0; fi
-          if [ -f "$hazir" ]; then node tools/release.mjs --apk "$hazir"
-          elif [ "$HAS_KEY" = true ]; then echo "yap=true" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_KEY" = true ]; then echo "yap=true" >> "$GITHUB_OUTPUT"
+          elif [ -f "$hazir" ]; then node tools/release.mjs --apk "$hazir"
           else echo "::warning::Yeni APK için DBC_KEYSTORE_B64, DBC_STORE_PASSWORD, DBC_KEY_ALIAS ve DBC_KEY_PASSWORD gizli değerleri gerekli. Oyun güncellemesi yine de yayınlanıyor."; fi
       - uses: actions/setup-java@v5
         if: steps.apk.outputs.yap == 'true'
@@ -62,7 +62,10 @@ jobs:
         run: |
           export DBC_KEYSTORE="$RUNNER_TEMP/imza.jks"; echo "$DBC_KEYSTORE_B64" | base64 -d > "$DBC_KEYSTORE"
           gradle --no-daemon testDebugUnitTest assembleRelease
-          rm -f "$DBC_KEYSTORE"; cd .. && node tools/release.mjs --apk android/app/build/outputs/apk/release/app-release.apk
+          rm -f "$DBC_KEYSTORE"
+          # Yanlış anahtarla imzalanan APK yüklü uygulamaları güncelleyemez, bu yüzden yayınlanmaz.
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q 0738a0eb73199990d067dd8c29df21fd925d03220f1d1ab667635be990d56b58 || { echo "::error::APK beklenen anahtarla imzalanmadı"; exit 1; }
+          cd .. && node tools/release.mjs --apk android/app/build/outputs/apk/release/app-release.apk
       - name: Yayınla
         if: steps.son.outputs.yayinla == 'true'
         run: node tools/publish.mjs

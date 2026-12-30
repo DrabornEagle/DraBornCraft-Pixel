@@ -1,4 +1,4 @@
-package com.draborneagle.dbcpixel;
+package com.draborneagle.draborncraft;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

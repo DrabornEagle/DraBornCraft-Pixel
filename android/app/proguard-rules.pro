@@ -1,1 +1,1 @@
--keepclassmembers class com.draborneagle.dbcpixel.** { @android.webkit.JavascriptInterface <methods>; }
+-keepclassmembers class com.draborneagle.draborncraft.** { @android.webkit.JavascriptInterface <methods>; }

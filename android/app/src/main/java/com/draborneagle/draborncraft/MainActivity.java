@@ -1,4 +1,4 @@
-package com.draborneagle.dbcpixel;
+package com.draborneagle.draborncraft;
 
 import android.app.Activity;
 import android.app.AlertDialog;
