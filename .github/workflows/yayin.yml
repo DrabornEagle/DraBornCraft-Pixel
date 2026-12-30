@@ -44,7 +44,7 @@ jobs:
           if [ "$code" -le "$old" ]; then exit 0; fi
           if [ "$HAS_KEY" = true ]; then echo "yap=true" >> "$GITHUB_OUTPUT"
           elif [ -f "$hazir" ]; then node tools/release.mjs --apk "$hazir"
-          else echo "::warning::Yeni APK için DBC_KEYSTORE_B64, DBC_STORE_PASSWORD, DBC_KEY_ALIAS ve DBC_KEY_PASSWORD gizli değerleri gerekli. Oyun güncellemesi yine de yayınlanıyor."; fi
+          else echo "::warning::Yeni APK için DBC_KEYSTORE_B64, DBC_STORE_PASSWORD ve DBC_KEY_ALIAS gizli değerleri gerekli. Oyun güncellemesi yine de yayınlanıyor."; fi
       - uses: actions/setup-java@v5
         if: steps.apk.outputs.yap == 'true'
         with: { distribution: temurin, java-version: 21 }

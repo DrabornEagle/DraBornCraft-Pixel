@@ -24,7 +24,8 @@ android {
                 storeFile file(secret('storeFile', 'DBC_KEYSTORE'))
                 storePassword secret('storePassword', 'DBC_STORE_PASSWORD')
                 keyAlias secret('keyAlias', 'DBC_KEY_ALIAS')
-                keyPassword secret('keyPassword', 'DBC_KEY_PASSWORD')
+                // PKCS12 deposunda anahtar şifresi depo şifresiyle aynıdır, ayrıca verilmesi gerekmez.
+                keyPassword secret('keyPassword', 'DBC_KEY_PASSWORD') ?: secret('storePassword', 'DBC_STORE_PASSWORD')
             }
         }
     }

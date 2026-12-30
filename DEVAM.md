@@ -24,10 +24,10 @@ Yeni sürüm numarası için `game/package.json` içindeki `version` değerini a
 
 ## Yeni APK
 
-Android kodu değişmedikçe gerekmez. Gerekirse `android/app/build.gradle` içinde `versionCode` ve `versionName` artır. APK'yı GitHub'ın imzalaması için depoda Settings, Secrets and variables, Actions altında dört gizli değer bir kez eklenir:
+Android kodu değişmedikçe gerekmez. Gerekirse `android/app/build.gradle` içinde `versionCode` ve `versionName` artır. APK'yı GitHub'ın imzalaması için depoda Settings, Secrets and variables, Actions altında üç gizli değer bir kez eklenir:
 
 - `DBC_KEYSTORE_B64`: anahtar deposunun base64 metni
-- `DBC_STORE_PASSWORD`, `DBC_KEY_PASSWORD`: şifre
+- `DBC_STORE_PASSWORD`: şifre (`DBC_KEY_PASSWORD` isteğe bağlı, aynı şifre)
 - `DBC_KEY_ALIAS`: `draborncraft`
 
 Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üretilmez. Bilgisayarda imzalanmış APK'yı `indir/DraBornCraft-Pixel-v<versionName>.apk` adıyla koymak da yeter. Yeni APK'dan sonra README'deki indirme bağlantısını güncelle.
