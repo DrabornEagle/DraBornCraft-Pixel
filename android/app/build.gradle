@@ -17,6 +17,8 @@ android {
         versionName '0.4'
         buildConfigField 'String', 'MANIFEST_URL', '"https://github.com/DrabornEagle/DraBornCraft-Pixel/releases/latest/download/manifest.json"'
         buildConfigField 'boolean', 'STORE', 'false'
+        // Kabuk numarası iki derlemede aynıdır, manifest.json içindeki minApk bununla karşılaştırılır.
+        buildConfigField 'int', 'SHELL', "${versionCode}"
     }
     buildFeatures { buildConfig true }
     signingConfigs {
@@ -51,6 +53,11 @@ android {
     androidResources { noCompress 'mp3', 'webp', 'png', 'woff2' }
     lint { abortOnError true; checkReleaseBuilds true; disable 'SetJavaScriptEnabled', 'GradleDependency', 'AndroidGradlePluginVersion', 'OldTargetApi', 'DiscouragedApi' }
     testOptions { unitTests.returnDefaultValues = true }
+}
+
+// Google Play'de numara 1'den başladı: Play kodu her zaman kabuk numarasının bir eksiğidir.
+androidComponents {
+    onVariants(selector().withBuildType('play')) { v -> v.outputs.each { o -> o.versionCode.set(android.defaultConfig.versionCode - 1) } }
 }
 
 dependencies {

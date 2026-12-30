@@ -35,7 +35,7 @@ Son güncelleme: 2026-12-30
 - Oyun paketi yeni Android kodu isterse `tools/release.mjs` içindeki `minApk` değerini artır. Eski Play sürümü oyuncuyu Play sayfasına yollar.
 - Güncellemeyle toplanan veri, yaş uygunluğu ya da reklam durumu değişirse Play Console formlarını da güncelle.
 - Metinler, form yanıtları ve adımlar `play/rehber.html`, görseller `play/gorseller/` içinde.
-- İlk AAB (kod 2, içinde oyun 0.5) 30 Aralık 2026'da hazırlandı ve sahibine verildi. Play'e yüklenince bir sonraki AAB'nin kodu en az 3 olmalı.
+- İlk AAB (Play kodu 1, içinde oyun 0.5) 30 Aralık 2026'da hazırlandı ve sahibine verildi. Play kodu `build.gradle` içindeki `versionCode` değerinin bir eksiğidir, kendiliğinden hesaplanır.
 
 ## v0.3'te eklenenler ve yerleri
 

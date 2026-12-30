@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         try {
-            patcher = new Patcher(new File(getFilesDir(), "oyun"), Patcher.Version.parse(asset("oyun/paketler.json")), BuildConfig.VERSION_CODE);
+            patcher = new Patcher(new File(getFilesDir(), "oyun"), Patcher.Version.parse(asset("oyun/paketler.json")), BuildConfig.SHELL);
             patcher.start();
         } catch (IOException | JSONException e) {
             throw new IllegalStateException("Oyun dosyaları okunamadı", e);
