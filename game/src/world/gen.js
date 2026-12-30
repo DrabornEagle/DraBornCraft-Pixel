@@ -101,6 +101,17 @@ export class Gen {
     S.push({ type: 'portal', x: -8, z: 0, y: 46, to: 0, realm: 2, name: 'Dönüş Geçidi', id: 'isles_back' }, { type: 'waystone', x: 6, z: 6, y: 46, realm: 2, name: 'Köken Adası', id: 'way_isles' },
       { type: 'altar', x: bossI.x, z: bossI.z, y: bossI.y, realm: 2, boss: 'oktaron', biome: 7, name: 'Prizma Sunağı', id: 'altar7' });
     this.isles.forEach((e, i) => { if (i > 0 && !e.big && i % 2 === 0) S.push({ type: 'islechest', x: e.x, z: e.z, y: e.y, realm: 2, name: 'Gök Hazinesi', id: 'islechest' + i }); });
+    this._kadim(P, add);
+  }
+  /** Kadimlerin yerleri. Kendi rastgele dizisini kullanır: eski yerlerin hiçbiri kaymaz. */
+  _kadim(P, add) {
+    const r = rng((this.seed ^ 0x6b41d1) >>> 0); const pick = (f, m0) => { let best = null, bs = -1; for (let i = 0; i < 500; i++) { const [x, z] = f(i).map(Math.round); const y = this.rawHeight(x, z); let d = 1e9; for (const p of P) d = Math.min(d, Math.hypot(p.x - x, p.z - z) - (p.boss ? 26 : p.type === 'waystone' ? 4 : 8)); const s = Math.min(d, m0) + r() * 4; const ok = Math.hypot(x, z) < 596 && this.kad(x, z, y); if (ok && s > bs) { bs = s; best = { x, z }; } } return best; };
+    const put = (p, o) => p && add('altar', p, { fr: 27, fb: 14, ...o });
+    this.kad = (x, z, y) => this.biome(x, z) === 0 && y > SEA + 3 && y < 58; put(pick(() => { const a = r() * TAU, d = 70 + r() * 150; return [Math.cos(a) * d, Math.sin(a) * d]; }, 34), { boss: 'gulyabani', biome: 0, look: 'mezar', id: 'altar8', name: 'Eski Mezarlık' });
+    const c = this.centers[1]; this.kad = (x, z, y) => this.biome(x, z) === 1 && y > SEA + 3 && y < 60; put(pick(() => { const a = r() * TAU, d = 40 + r() * 120; return [c.x + Math.cos(a) * d, c.z + Math.sin(a) * d]; }, 38), { boss: 'sahmeran', biome: 1, look: 'bahce', id: 'altar9', name: 'Yılan Bahçesi' });
+    this.kad = (x, z) => { const s = this.shore(x, z); return s > 556 && s < 585; }; const q = pick(() => { const a = r() * TAU, d = 480 + r() * 116; return [Math.cos(a) * d, Math.sin(a) * d]; }, 60);
+    if (q) { const L = Math.hypot(q.x, q.z); let br = 30; while (br < 130 && this.rawHeight(q.x - q.x / L * br, q.z - q.z / L * br) < SEA + 1) br += 2; put(q, { boss: 'tengiz', biome: 5, look: 'ada', br: br + 5, id: 'altar10', name: 'Kırık Deniz Adası' }); }
+    delete this.kad;
   }
 
   // ---- sütun yüzeyleri ----
@@ -121,7 +132,7 @@ export class Gen {
     const ox = cx * CS, oz = cz * CS;
     const set = (x, y, z, id, soft) => { x = Math.round(x) - ox; z = Math.round(z) - oz; if (x < 0 || z < 0 || x >= CS || z >= CS || y < 0 || y >= H) return; const i = idx(x, y | 0, z); if (soft && out[i] !== 0 && !(out[i] >= 40 && out[i] <= 50)) return; out[i] = id; };
     const reach = 34;
-    for (const p of this.pois[realm]) if (p.x + reach >= ox && p.x - reach < ox + CS && p.z + reach >= oz && p.z - reach < oz + CS) this._build(p, set, out, ox, oz);
+    for (const p of this.pois[realm]) if (p.x + reach + (p.br || 0) >= ox && p.x - reach - (p.br || 0) < ox + CS && p.z + reach + (p.br || 0) >= oz && p.z - reach - (p.br || 0) < oz + CS) this._build(p, set, out, ox, oz);
     return out;
   }
 
@@ -255,6 +266,28 @@ export class Gen {
     for (const e of near) { if (e.big) continue; const n = e === this.isles[0] ? 3 : 5; for (let j = 0; j < n; j++) { const a = hash2(e.x, e.z, j) * TAU, d = e.r * (e === this.isles[0] ? 0.74 : 0.3 + hash2(e.x, e.z, j + 9) * 0.4); const x = Math.round(e.x + Math.cos(a) * d), z = Math.round(e.z + Math.sin(a) * d); let y = e.y; const s = this.b.n2(x / 13, z / 13); const core = e === this.isles[0]; const f = 1 - (d + this.a.n2(x / 9, z / 9) * 3.2) / e.r; if (!core) { if (s > 0.18 && f > 0.15) y += 3; if (s > 0.42 && f > 0.25) y += 3; if (s < -0.4 && f > 0.2) y -= 2; } const t = 4 + ((hash2(x, z, 3) * 3) | 0); for (let i = 1; i <= t; i++) set(x, y + i, z, B.BIRCH_LOG); this._blob((a1, b1, c1, d1, s1) => set(a1, b1, c1, d1, s1), x, y + t + 1, z, 2.6, 1.9, B.CORAL_LEAVES, 0); } }
   }
 
+  // ---- kadimlerin yerleri ----
+  _look(p, set, disc, clear) {
+    const { x, y, z } = p; const M = { mezar: [B.MOSSY_BRICK, B.GRASS, B.COBBLE], bahce: [B.MARBLE, B.GRASS, B.GOLD_TRIM], ada: [B.MOSS_STONE, B.SAND, B.MARBLE] }[p.look]; const L = p.look; clear(26.5, 30); const ring = (n, R, f, o = 0) => { for (let i = 0; i < n; i++) { const a = (i + o) / n * TAU; f(Math.round(x + Math.cos(a) * R), Math.round(z + Math.sin(a) * R), a, i); } };
+    disc(y, 26.5, (a, b, c, d, an) => { const n = hash2(a, c, 5); let id = M[1]; if (L === 'mezar') id = d > 25 ? B.COBBLE : d < 6 || Math.abs(Math.sin(an * 2)) * d < 1.4 ? (n < 0.3 ? B.GRAVEL : B.MOSSY_BRICK) : n < 0.14 ? B.DIRT : B.GRASS; else if (L === 'bahce') id = d > 25 ? B.GOLD_TRIM : d < 6.4 ? (Math.abs(d - 5) < 0.6 ? B.GOLD_TRIM : B.MARBLE) : Math.abs(Math.sin(an * 3 + d * 0.16)) * d < 1.5 ? (n < 0.5 ? B.PRISM_MINT : B.MARBLE) : Math.abs(d - 16) < 0.6 ? B.MARBLE : B.GRASS; else id = d > 24.5 ? B.COBBLE : d < 7 ? (Math.abs(d - 5.4) < 0.6 ? B.PRISM_BLUE : B.MARBLE) : Math.abs(d - 15) < 0.7 || Math.abs(Math.sin(an * 4)) * d < 1 ? (n < 0.25 ? B.SAND : B.MARBLE) : n < 0.2 ? B.GRAVEL : B.SAND; set(a, y, c, id); if (d < 25) for (let k = 1; k < 5; k++) set(a, y - k, c, k < 3 ? (L === 'ada' ? B.SAND : B.DIRT) : B.STONE); });
+    disc(y + 1, 3.4, (a, b, c) => set(a, y + 1, c, M[0])); disc(y + 2, 1.6, (a, b, c) => set(a, y + 2, c, B.RUNE_BRICK)); set(x, y + 3, z, B.ALTAR);
+    if (L === 'mezar') {
+      ring(26, 23.5, (a, c, an, i) => { if (i % 13 < 1 || hash2(i, x) < 0.2) return; const hh = 1 + (hash2(i, z) < 0.55 ? 1 : 0); for (let k = 1; k <= hh; k++) set(a, y + k, c, hash2(a, c) < 0.5 ? B.MOSSY_BRICK : B.STONE_BRICK); if (hh === 2 && i % 5 === 2) { set(a, y + 3, c, B.STONE_BRICK); } if (i % 6 === 3) set(a, y + hh + 1, c, B.LANTERN); });
+      ring(4, 29, (a, c, an, i) => { const t = 7 + ((hash2(i, x, 3) * 4) | 0); let u = a, w = c; for (let k = 1; k <= t; k++) { set(u, y + k, w, B.BURNT_LOG); if (k > 3 && k % 2) { const q = an + k * 1.9; for (let j = 1; j < 4; j++) set(u + Math.cos(q) * j, y + k + (j > 1 ? 1 : 0), w + Math.sin(q) * j, B.BURNT_LOG); } if (k === 4) u += i % 2 ? 1 : -1; } }, 0.5);
+      for (let u = -3; u <= 3; u++) for (let w = 0; w <= 5; w++) for (let k = 0; k <= 6; k++) { const e = Math.abs(u) === 3 || w === 5 || w === 0, roof = k > 3 && Math.abs(u) <= 6 - k + 0.5; if (k > 3 ? roof : e && !(w === 0 && Math.abs(u) < 2 && k < 3 && k > 0)) set(x + u, y + k, z - 32 + 5 - w, k > 3 ? B.ROOF_TEAL : hash3(u, k, w) < 0.3 ? B.MOSSY_BRICK : B.STONE_BRICK); else if (k > 0) set(x + u, y + k, z - 32 + 5 - w, 0); } set(x, y + 1, z - 31, B.CHEST); set(x - 2, y + 1, z - 30, B.TORCH);
+    } else if (L === 'bahce') {
+      ring(10, 25.4, (a, c, an, i) => { const hh = [7, 7, 4, 7, 7, 3, 7, 7, 5, 7][i]; for (let k = 1; k <= hh; k++) set(a, y + k, c, k === 1 || k === hh ? B.GOLD_TRIM : B.MARBLE); if (hh === 7) { set(a, y + 8, c, B.LANTERN); for (const [q, w] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) set(a + q, y + 7, c + w, B.MARBLE); } });
+      ring(7, 29.5, (a, c, an, i) => { const t = 5 + (i % 3); for (let k = 0; k <= t; k++) set(a, y + k, c, B.BIRCH_LOG); this._blob(set, a, y + t + 1, c, 3.3, 2.2, i % 2 ? B.BLOSSOM_LEAVES : B.CORAL_LEAVES, hash2(a, c)); }, 0.5);
+      ring(5, 21.5, (a, c, an, i) => { for (let u = -1; u <= 1; u++) for (let w = -1; w <= 1; w++) { set(a + u, y, c + w, B.WATER); set(a + u, y - 1, c + w, B.PRISM_MINT); } if (i % 2) set(a, y, c, B.PRISM_AMBER); }, 0.3); ring(24, 19, (a, c, an, i) => { set(a, y + 1, c, [B.FLOWER_RED, B.FLOWER_YELLOW, B.FLOWER_BLUE][i % 3], true); });
+    } else {
+      ring(9, 24.6, (a, c, an, i) => { const hh = [6, 2, 8, 4, 1, 7, 3, 8, 5][i]; for (let k = 1; k <= hh; k++) set(a, y + k, c, k % 4 === 0 ? B.PRISM_BLUE : B.MARBLE); if (hh > 5) set(a, y + hh + 1, c, B.LANTERN); });
+      // karaya vurmuş gemi
+      const D = Math.hypot(x, z), ux = x / D, uz = z / D; const at = (f, s, k, id) => set(x + ux * f - uz * s, y + k, z + uz * f + ux * s, id); for (let s = -8; s <= 8; s += 0.5) { const w = 3.2 * Math.sqrt(1 - (s / 9) ** 2); for (let f = -w; f <= w; f += 0.5) { const e = Math.abs(f) > w - 0.8; for (let k = -2; k <= (e ? 2 : -2); k++) if (hash3(Math.round(s), k, Math.round(f)) > 0.16) at(30 + f, s, k, k === 2 ? B.OAK_LOG : B.PLANKS); } } for (let k = -1; k < 9; k++) at(30 + k * 0.25, 1, k, B.OAK_LOG); for (let s = -2; s <= 3; s++) for (let k = 4; k < 8; k++) if (hash2(s, k, 4) > 0.25) at(31.6, s, k, B.WOOL_WHITE); at(30, -4, -1, B.CHEST);
+      // yıkık köprü
+      for (let t = 26; t < p.br; t += 0.5) { const s = Math.floor(t / 5), gap = hash2(s, x, 7) < 0.3 && t > 31 && t < p.br - 8; const yy = Math.round(lerp(y, SEA + 1, clamp((t - 26) / 14))); for (let w = -1.5; w <= 1.5; w += 0.5) { if (gap && t % 5 > 1.4 && t % 5 < 4.2) continue; at(-t, w, yy - y, Math.abs(w) > 1.2 ? B.COBBLE : hash2(Math.round(t), Math.round(w * 2), 3) < 0.35 ? B.MOSS_STONE : B.STONE_BRICK); } if (Math.abs(t % 10) < 0.3) { for (let k = 1; k < 16; k++) for (const w of [-2, 2]) at(-t, w, yy - y - k, B.STONE_BRICK); for (const w of [-2, 2]) { at(-t, w, yy - y + 1, B.STONE_BRICK); if (t % 20 < 1) at(-t, w, yy - y + 2, B.LANTERN); } } }
+    }
+  }
+
   // ---- yapılar ----
   _build(p, set, out, ox, oz) {
     const { x, y, z } = p; const r = rng(((x * 7349) ^ (z * 9151) ^ this.seed) >>> 0);
@@ -270,6 +303,7 @@ export class Gen {
         break;
       }
       case 'altar': {
+        if (p.look) { this._look(p, set, disc, clear); break; }
         const M = [[B.MOSSY_BRICK, B.GRASS, B.OAK_LOG, B.LANTERN], [B.SAND_BRICK, B.SAND, B.BONE, B.LANTERN], [B.ICE_BRICK, B.SNOW, B.ICE, B.CRYSTAL_BLOCK], [B.MOSS_STONE, B.SWAMP_GRASS, B.SHROOM_STEM, B.SHROOM_CAP], [B.BASALT_BRICK, B.ASH, B.OBSIDIAN, B.MAGMA], 0, [B.INK_BRICK, B.INK_GRASS, B.INKSTONE, B.INK_LAMP], [B.CLOUDSTONE, B.SKY_GRASS, B.MARBLE, B.PRISM_MINT]][p.biome];
         if (p.realm !== 1) { clear(26, 30); disc(y, 26, (a, b, c, d, an) => set(a, y, c, d > 24.4 ? M[0] : d < 7 ? M[0] : Math.abs(d - 15) < 0.7 || (Math.abs(Math.sin(an * 4)) < 0.09 && d < 24) ? M[0] : M[1])); }
         disc(y + 1, 3.4, (a, b, c, d) => { if (d < 3.4) set(a, y + 1, c, M[0]); }); disc(y + 2, 1.6, (a, b, c) => set(a, y + 2, c, B.RUNE_BRICK)); set(x, y + 3, z, B.ALTAR);

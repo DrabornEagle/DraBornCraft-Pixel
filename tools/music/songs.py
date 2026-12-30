@@ -215,7 +215,59 @@ def umbrax():
     export(T, OUT + 'boss_umbrax.mp3', loud=-13.5, rev=3)
 
 
-ALL = dict(menu=menu, day=day, night=night, ink=ink, isles=isles, yggrath=yggrath, sarhazar=sarhazar, vhalgrim=vhalgrim, morvenna=morvenna, ignarok=ignarok, nyxaal=nyxaal, oktaron=oktaron, umbrax=umbrax)
+def gulyabani():
+    # 9/8 aksak (2+2+2+3): fenerin ağır adımları, klarnet ve kanun
+    T = Track('Fenerli Dev', 216, 9)
+    M = 'G4:2 Bb4:2 D5:2 C5:1 Bb4:1 A4:1 | Bb4:2 A4:2 G4:2 F#4:3 | G4:2 D5:2 Eb5:2 D5:1 C5:1 Bb4:1 | A4:6 D4:3 | Eb5:2 D5:2 C5:2 Bb4:1 C5:1 D5:1 | C5:2 Bb4:2 A4:2 G4:3 | F#4:2 A4:2 C5:2 Eb5:1 D5:1 C5:1 | D5:9'
+    M2 = 'D5:4 G5:2 F#5:3 | G5:2 F5:2 Eb5:2 D5:3 | C5:4 Eb5:2 D5:3 | Bb4:2 A4:2 G4:2 F#4:3 | G5:4 Bb5:2 A5:3 | G5:2 F5:2 Eb5:2 C5:3 | D5:2 Eb5:2 F#5:2 A5:3 | G5:9'
+    C, C2 = 'Gm D Gm D Cm Gm D7 Gm', 'Gm Eb Cm D Gm Eb D7 Gm'
+    k = {'T': 'X.x.X.x..', 'b': 'x..xx.x.x', 'g': '..x...xx.', 'j': 'x.x.x.x.x'}
+    T.sec('Gm Gm Eb D').pad(i['bowed'], 46, 43, 67, 'far').mel(i['bassoon'], 'G2:6 D3:3 | G2:4 A2:2 Bb2:3 | Eb3:6 D3:3 | D2:9', 84).mel(i['bells'], 'G4:9 | -:9 | G4:9 | F#4:9', 50, bus='far').dr({'T': 'X.....x..', 'b': '....x..xx'}, 1, 72).wind(1.4, 380).boom(0, 18).rise(9, .8)
+    T.sec(C).ost(i['dulcimer'], '0 1 2 1 3 2 1 2 1', 1, 70, 55, 'lead', pan=42).bass(i['contra'], '0:0:2 2:0:1 4:0:2 6:7:1 8:0:1', 84).pad(i['strings'], 46, 46, 68).mel(i['clarinet'], M, 90).dr(k, 1, 78).boom(0, 36)
+    s = T.sec(C).ost(i['strings'], '0 0 1 0 2 0 1 2 1', 1, 76, 55, gate=.6).bass(i['contra'], '0:0:2 2:0:1 4:0:2 6:7:1 8:0:1', 90).bass(i['trombone'], '0:12:4 6:12:3', 70, bus='orch').mel(i['strings'], M, 88, harm=1).mel(i['clarinet'], M, 74, 12, pan=80).pad(i['choir'], 62, 53, 74, 'far')
+    s.dr({**k, 'P': 'X...X.X..', 'c': 'X' + '.' * 35}, 1, 86).boom(0, 18, 36, 54)
+    T.sec('Cm Cm Gm Gm Eb Eb D D').pad(i['trem'], 56, 48, 70, swell=30).ost(i['musicbox'], '4 . 3 . 2 . 1 . .', 1, 58, 67, 'lead', pan=86).bass(i['contra'], '0:0:9', 72).mel(i['violin'], 'G5:6 Eb5:3 | D5:4 C5:5 | Bb4:6 D5:3 | G5:9 | Bb5:6 G5:3 | F5:4 Eb5:5 | D5:6 C5:3 | F#5:9', 78).dr({'T': 'X.....x..', 'w': '..x...x.x'}, 1, 68).wind(1.4, 420).roll(9, 20, 110, 'P').rise(18, 1.3)
+    s = T.sec(C2).ost(i['strings'], '0 0 1 0 2 0 1 2 1', 1, 84, 55, gate=.6).pad(i['choir'], 86, 53, 77, 'far', n=2).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:0:1 4:0:1 5:0:1 6:7:1 7:7:1 8:0:1', 92).bass(i['tuba'], '0:12:4 6:12:3', 74).mel(i['brass'], M2, 94).mel(i['trumpet'], M2, 84, pan=78).mel(i['clarinet'], M2, 84, 12, pan=46).ost(i['dulcimer'], '3 2 1 2 3 4 3 2 1', 1, 58, 67, 'lead', pan=40)
+    s.dr({'T': 'X.xxX.xxx', 'M': '..x...x.x', 'P': 'X...X.X..', 'c': 'X' + '.' * 17, 'S': '....X...x', 'j': 'x.x.x.x.x', 'b': 'x..xx.x.x'}, 1, 90).boom(0, 18, 36, 54)
+    T.sec('Gm Eb D Gm').ost(i['dulcimer'], '0 1 2 1 3 2 1 2 1', 1, 70, 55, 'lead', pan=42).bass(i['contra'], '0:0:2 2:0:1 4:0:2 6:7:1 8:0:1', 86).mel(i['clarinet'], 'D5:4 G4:5 | Bb4:4 G4:5 | A4:4 F#4:5 | G4:9', 80).dr(k, 1, 80)
+    export(T, OUT + 'boss_gulyabani.mp3', loud=-14)
+
+
+def sahmeran():
+    # 10/8 curcuna (2+3+2+3), hicaz: ney, saz ve yılanın kıvrımı
+    T = Track('Yılanların Şahı', 228, 10)
+    M = 'D5:2 Eb5:3 F#5:2 Eb5:3 | D5:5 A4:5 | Bb4:2 C5:3 D5:2 Eb5:3 | D5:2 C5:3 Bb4:2 A4:3 | F#5:2 G5:3 A5:2 G5:3 | F#5:5 Eb5:5 | G5:2 F#5:3 Eb5:2 C5:3 | D5:10'
+    M2 = 'A5:5 Bb5:2 A5:3 | G5:2 F#5:3 Eb5:5 | F#5:2 G5:3 A5:2 C6:3 | Bb5:2 A5:3 G5:5 | D6:5 C6:2 Bb5:3 | A5:2 G5:3 F#5:5 | Eb5:2 F#5:3 G5:2 F#5:3 | D5:10'
+    C, C2 = 'D Gm Eb D D Cm Cm D', 'D Eb D Gm Gm Eb Cm D'
+    k = {'b': 'X..x.x.x.x', 'g': '..x..x..xx', 'j': 'x.x..x.x..', 'T': 'X....x....'}
+    T.sec('D5 D5 Eb5 D5').pad(i['bowed'], 46, 38, 62, 'far').mel(i['shaku'], 'D5:7 Eb5:3 | F#5:3 Eb5:2 D5:5 | G5:5 F#5:2 Eb5:3 | D5:10', 78).ost(i['harp'], '0 . . 1 . . 2 . 1 .', 1, 54, 50, 'lead', pan=84).dr({'b': 'x......o..', 'j': '.....o....'}, 1, 60).wind(.8, 900)
+    T.sec(C).ost(i['sitar'], '0 1 2 1 2 0 1 2 1 0', 1, 66, 50, 'lead', pan=42).bass(i['contra'], '0:0:2 2:0:2 5:0:2 7:7:3', 80).pad(i['slow'], 46, 46, 69).mel(i['shaku'], M, 88).dr(k, 1, 76).boom(0, 40)
+    s = T.sec(C).ost(i['strings'], '0 0 1 0 1 2 0 2 1 0', 1, 74, 50, gate=.6).ost(i['sitar'], '3 2 1 2 1 3 2 1 2 1', 1, 56, 62, 'lead', pan=40).bass(i['contra'], '0:0:2 2:0:2 5:0:2 7:7:3', 88).mel(i['strings'], M, 88, pan=70).mel(i['violin'], M, 80, 12, pan=48).mel(i['oboe'], M, 70, harm=1).pad(i['ooh'], 60, 54, 74, 'far')
+    s.dr({**k, 'P': 'X....x....', 'c': 'X' + '.' * 39, 's': 'x.xx.x.xx.'}, 1, 84).boom(0, 20, 40, 60)
+    T.sec('Gm Gm D D Eb Eb D D').pad(i['choirpad'], 58, 50, 72, 'far', swell=20).ost(i['harp'], '0 1 2 3 4 5 4 3 2 1', 1, 54, 50, 'lead', pan=84).bass(i['cello'], '0:12:10', 62).mel(i['english'], 'Bb4:5 D5:5 | G5:7 F#5:3 | A5:5 G5:2 F#5:3 | D5:10 | G5:5 Bb5:5 | A5:4 G5:3 F#5:3 | Eb5:5 F#5:5 | A5:10', 80).dr({'b': 'x....x.x..', 'j': '..x....x..'}, 1, 62).roll(10, 18, 108, 'P').rise(20, 1.1)
+    s = T.sec(C2).ost(i['strings'], '0 0 1 0 1 2 0 2 1 0', 1, 84, 50, gate=.6).pad(i['choir'], 86, 54, 78, 'far', n=2).bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:0:1 4:0:1 5:0:1 6:0:1 7:7:1 8:7:1 9:0:1', 92).bass(i['trombone'], '0:12:5 5:12:5', 76, bus='orch').mel(i['brass'], M2, 92).mel(i['strings'], M2, 92, pan=52).mel(i['shanai'], M2, 58, pan=80).ost(i['sitar'], '3 2 1 2 1 3 2 1 2 1', 1, 58, 62, 'lead', pan=38)
+    s.dr({'T': 'X.x..X.xx.', 'M': '..x.x..x.x', 'P': 'X....X.x..', 'c': 'X' + '.' * 19, 'S': '.....X...x', 'b': 'X..x.x.x.x', 'g': '..x..x..xx', 'j': 'x.x..x.x..'}, 1, 90).boom(0, 20, 40, 60)
+    T.sec('D Eb Cm D').ost(i['sitar'], '0 1 2 1 2 0 1 2 1 0', 1, 66, 50, 'lead', pan=42).bass(i['contra'], '0:0:2 2:0:2 5:0:2 7:7:3', 84).mel(i['shaku'], 'D5:5 F#5:5 | G5:5 Eb5:5 | C5:5 Eb5:5 | D5:10', 78).dr(k, 1, 78)
+    export(T, OUT + 'boss_sahmeran.mp3', loud=-14, rev=2.8)
+
+
+def tengiz():
+    # 6/8 dalga: kornolar, koro ve timpani
+    T = Track('Kırık Deniz', 252, 6)
+    M = 'E4:2 B4:1 E5:3 | F#5:2 G5:1 F#5:3 | D5:2 E5:1 B4:3 | A4:2 B4:1 G4:3 | E4:2 B4:1 E5:3 | G5:2 A5:1 B5:3 | A5:2 F#5:1 D5:3 | E5:6 | C5:2 E5:1 G5:3 | F#5:2 E5:1 D5:3 | B4:2 D5:1 G5:3 | F#5:6 | E5:2 G5:1 B5:3 | C6:2 B5:1 A5:3 | G5:3 F#5:3 | D#5:6'
+    C = 'Em Bm G C Em G D Em C D G D Em Am B B'
+    w = '0 1 2 3 2 1'
+    T.sec('Em Em C C Am Am B B').pad(i['slow'], 48, 40, 66, swell=18).ost(i['harp'], '0 1 2 3 4 3', 1, 54, 52, 'lead', pan=84).bass(i['contra'], '0:0:6', 66).mel(i['horn'], 'E3:3 B3:3 | E4:6 | G4:3 E4:3 | C4:6 | A3:3 C4:3 | E4:6 | D#4:3 F#4:3 | B4:6', 82).wind(2.2, 520).dr({'P': 'o.....'}, 1, 60).rise(12, 1)
+    s = T.sec(C).ost(i['strings'], w, 1, 72, 47, gate=.75).bass(i['contra'], '0:0:3 3:7:3', 82).mel(i['horn'], M, 90).mel(i['cello'], M, 74, -12, 'orch').dr({'T': 'X..x.x', 'P': 'X.....', 's': 'x.ox.o'}, 1, 80).boom(0, 24, 48, 72)
+    s = T.sec(C).ost(i['strings'], w, 1, 78, 47, gate=.75).pad(i['choir'], 80, 52, 76, 'far').bass(i['contra'], '0:0:2 2:0:1 3:7:2 5:0:1', 88).bass(i['tuba'], '0:12:6', 70).mel(i['brass'], M, 88).mel(i['strings'], M, 88, 12, pan=48).mel(i['horn'], M, 82, harm=1).dr({'T': 'X.xx.x', 'P': 'X..x..', 'c': 'X' + '.' * 47, 's': 'x.ox.o', 'S': '...x..'}, 1, 86).boom(0, 24, 48, 72)
+    T.sec('Am Am Em Em C C B B').pad(i['ooh'], 60, 52, 74, 'far', swell=16).pad(i['trem'], 48, 47, 70, swell=30).ost(i['celesta'], '4 3 2 3 2 1', 1, 52, 69, 'lead', pan=86).bass(i['contra'], '0:0:6', 72).mel(i['flute'], 'C5:3 E5:3 | A5:6 | G5:3 F#5:3 | E5:6 | G5:3 E5:3 | C5:6 | D#5:3 F#5:3 | B5:6', 78).wind(2.2, 560).roll(6, 20, 112, 'P').rise(12, 1.4)
+    s = T.sec(C).ost(i['strings'], '0 1 2 3 2 1', 1, 86, 47, gate=.7).pad(i['choir'], 92, 52, 79, 'far', n=2).pad(i['organ'], 48, 45, 71, 'orch').bass(i['contra'], '0:0:1 1:0:1 2:0:1 3:7:1 4:7:1 5:0:1', 94).bass(i['trombone'], '0:12:6', 78, bus='orch').mel(i['brass'], M, 96).mel(i['trumpet'], M, 88, pan=78).mel(i['strings'], M, 92, 12, pan=48).mel(i['horn'], M, 86, harm=1)
+    s.dr({'T': 'X.xX.x', 'M': '..x..x', 'P': 'X..X.x', 'c': 'X' + '.' * 23, 'S': '...X..', 's': 'xoxxox', 'B': 'X..X..'}, 1, 92).boom(0, 12, 24, 36, 48, 60, 72, 84)
+    T.sec('Em C Am B').ost(i['strings'], w, 1, 74, 47, gate=.75).bass(i['contra'], '0:0:3 3:7:3', 84).mel(i['horn'], 'E4:3 B4:3 | G4:3 E4:3 | A4:3 C5:3 | B4:6', 86).dr({'T': 'X..x.x', 'P': 'X.....'}, 1, 82).wind(2.2, 520)
+    export(T, OUT + 'boss_tengiz.mp3', loud=-14, rev=3.2)
+
+
+ALL = dict(menu=menu, day=day, night=night, ink=ink, isles=isles, yggrath=yggrath, sarhazar=sarhazar, vhalgrim=vhalgrim, morvenna=morvenna, ignarok=ignarok, nyxaal=nyxaal, oktaron=oktaron, umbrax=umbrax, gulyabani=gulyabani, sahmeran=sahmeran, tengiz=tengiz)
 OUT = (sys.argv[1] if len(sys.argv) > 1 else '../../game/public/audio').rstrip('/') + '/'
 
 
