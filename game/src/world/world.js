@@ -25,7 +25,7 @@ export class World {
 
   // ---- ufuk ----
   requestRelief() { const step = this.e.q.relief; const n = Math.floor(WORLD_R * 2 / step); this.relief(0, -WORLD_R, -WORLD_R, n, n, step).then((d) => { this.reliefMesh && this.scene.remove(this.reliefMesh); const m = reliefFromData(d); this.reliefMesh = m; m.visible = this.realm === 0; this.scene.add(m); }); }
-  relief(realm, x0, z0, nx, nz, step) { return new Promise((res) => { const id = Math.random(); this.reliefCb.set(id, res); this.workers[this.workers.length - 1].postMessage({ t: 'relief', realm, x0, z0, nx, nz, step, id }); }); }
+  relief(realm, x0, z0, nx, nz, step, real = false) { return new Promise((res) => { const id = Math.random(); this.reliefCb.set(id, res); this.workers[this.workers.length - 1].postMessage({ t: 'relief', realm, x0, z0, nx, nz, step, id, real }); }); }
 
   _msg(w, d) {
     if (d.t === 'relief') { this.reliefCb.get(d.id)?.(d); this.reliefCb.delete(d.id); return; }

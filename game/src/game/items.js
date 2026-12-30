@@ -4,6 +4,7 @@ export const ITEMS = {};
 const add = (id, name, icon, o = {}) => (ITEMS[id] = { id, name, icon, stack: 99, kind: 'mat', ...o });
 for (const b of BLOCKS) if (b && b.id && b.drop !== null && b.shape !== 2) ITEMS[b.key] = { id: b.key, name: b.name, block: b.id, kind: 'block', stack: 99 };
 
+ITEMS.TORCH.icon = ['torch', 'wood']; ITEMS.TORCH.glow = 0.7;
 add('stick', 'Çubuk', ['stick', 'wood']); add('fiber', 'Bitki Lifi', ['fiber', 'leaf']); add('coal', 'Kömür', ['raw', 'ink']); add('raw_copper', 'Ham Bakır', ['raw', 'copper']); add('copper', 'Bakır Külçe', ['ingot', 'copper']); add('raw_iron', 'Ham Demir', ['raw', 'iron']); add('iron', 'Demir Külçe', ['ingot', 'iron']);
 add('crystal', 'Gök Kristali', ['gem', 'crystal'], { glow: 0.6 }); add('prism_shard', 'Prizma Kırığı', ['shard', 'prism'], { glow: 0.8 }); add('ember', 'Kor Taşı', ['gem', 'ember'], { glow: 0.9 }); add('hide', 'Deri', ['hidei', 'hide']); add('essence', 'Boyut Özü', ['orb', 'prism'], { glow: 0.8, desc: 'Canavarların içindeki boyut kırıntısı.' });
 add('chitin', 'Kabuk', ['raw', 'red']); add('frost_core', 'Ayaz Çekirdeği', ['orb', 'frost'], { glow: 0.7 }); add('spore', 'Fısıltı Sporu', ['orb', 'spore'], { glow: 0.6 }); add('ink', 'Mürekkep', ['potion', 'ink']); add('feather', 'Tüy', ['feather', 'bone']);

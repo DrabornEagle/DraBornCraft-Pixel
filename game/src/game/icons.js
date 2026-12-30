@@ -17,6 +17,7 @@ class Pix {
 }
 const stick = (P, W = PAL.wood) => P.l(3, 13, 10, 6, (t, k) => W[k ? 1 : 2], 2);
 const D = {
+  torch: (P) => { P.l(6, 14, 8, 7, (t, k) => PAL.wood[k ? 1 : 2], 2); P.r(7, 4, 9, 6, 0xffcf62).r(8, 2, 9, 5, 0xfff3bf).p(8, 1, 0xffcf62).p(6, 5, 0xff8a28).p(10, 4, 0xff8a28).p(7, 7, 0xff8a28).p(9, 7, 0xd8420e).p(6, 6, 0xff8a28); },
   pick: (P, M) => { stick(P); P.l(5, 2, 9, 3, (t) => M[3]).l(5, 3, 9, 4, M[2]).l(9, 3, 12, 6, (t, k) => M[k ? 2 : 3], 2).l(12, 6, 13, 10, (t, k) => M[k ? 1 : 2], 1).p(4, 3, M[1]).p(13, 11, M[1]).p(11, 7, M[1]).p(10, 5, M[1]).l(12, 7, 12, 9, M[1]); },
   axe: (P, M) => { stick(P); P.m(['..32..', '.3322.', '332221', '32221.', '.2211.', '..11..'], { 1: M[1], 2: M[2], 3: M[3] }, 6, 1).l(10, 3, 12, 5, M[0]).p(12, 4, M[1]); },
   shovel: (P, M) => { stick(P); P.m(['..33.', '.3322', '33222', '22221', '.211.'], { 1: M[1], 2: M[2], 3: M[3] }, 9, 1); },
@@ -62,7 +63,7 @@ export function tilePixels(t) { if (tilePx.has(t)) return tilePx.get(t); if (!at
 const blockCache = new Map(), urlCache = new Map();
 function blockCanvas(b) {
   const c = document.createElement('canvas'); c.width = c.height = 48; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; const s = atlasN / 16; const t = (i) => [(i % 16) * s, ((i / 16) | 0) * s, s, s]; if (!atlas) return c;
-  if (b.shape === SHAPE.CROSS || b.key === 'TORCH') { g.drawImage(atlas, ...t(b.tex[1]), 4, 4, 40, 40); return c; }
+  if (b.shape === SHAPE.CROSS) { g.drawImage(atlas, ...t(b.tex[1]), 4, 4, 40, 40); return c; }
   const k = b.shape === SHAPE.BOX ? b.box[4] / 16 : 1, H = 22 * k, y0 = 24 - 22 + (22 - H); // eşölçülü küp
   const face = (i, a, bb, cc, d, e, f, dark) => { g.setTransform(a, bb, cc, d, e, f); g.drawImage(atlas, ...t(i), 0, 0, 16, 16); if (dark) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = `rgba(8,14,26,${dark})`; g.fillRect(0, 0, 16, 16); g.globalCompositeOperation = 'source-over'; } };
   const w = 20 / 16, q = 11 / 16; face(b.tex[0], w, q, -w, q, 24, y0 + 1, 0); face(b.front, w, q, 0, H / 16, 4, y0 + 12, 0.2); face(b.tex[1], w, -q, 0, H / 16, 24, y0 + 23, 0.42); return c;
