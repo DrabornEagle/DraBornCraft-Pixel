@@ -4,15 +4,19 @@ Son güncelleme: 2026-12-30
 
 ## Durum
 
-- v0.1 (Android kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 8 muhafız, 13 müzik, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
+- v0.2 (Android kodu değişmedi, kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
 - Sunucu canlı: `https://draborncraft-pixel.draborneagle.workers.dev` (`/health` ile bakılır).
 - Android paket adı `com.draborneagle.draborncraft` (30 Aralık 2026'da `com.draborneagle.dbcpixel` yerine geçti). Varsayılan dal `claude/draborncraft`.
 - İmzalı APK `indir/` klasöründe. Oyun paketleri GitHub Releases sayfasına `Yayın` akışıyla çıkar, `manifest.json` son paketleri ve APK'yı gösterir.
 - Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker.
 
-## İlk yayın (bir kez)
+## v0.2'de eklenenler ve yerleri
 
-GitHub'da Actions, "Yayın", "Run workflow". Bu ilk çalıştırma v0.1 yayınını açar ve `indir/` klasöründeki APK'yı ekler. O zamana kadar gönderimler yalnız test edilir ve derlenir, launcher'lar içlerindeki sürümle çalışır.
+- **Dünya akışı:** `game/src/world/world.js` parçaları oyuncunun gittiği yöne göre sırayla yükler. Ayarlar'da "Görüş mesafesi" (`cfg.view`) ve kare sayacı (`cfg.fps`) var.
+- **Düşmanlar:** `game/src/entity/mobs.js`. Her tür kendi biyomunda ve saatinde çıkar.
+- **Kadim bosslar:** `game/src/boss/gulyabani.js`, `sahmeran.js`, `tengiz.js`. `boss/data.js` içinde `kadim: 1` ile işaretli, ana destan için şart değiller. Alanları `world/gen.js` içindeki `_kadim` kurar.
+- **Yol gösterici:** `game/src/game/rota.js` hedefi ve yolu hesaplar (saf kod, testi `test/yol.test.mjs`), `yol.js` okları ve ışığı çizer. Masaüstünde N, telefonda görev kartındaki düğme.
+- **Eski dünyalar:** `test/gen.test.mjs` eski yerlerin ve arazinin aynı kaldığını özetlerle denetler. Yalnız üç yeni boss alanının olduğu yerlerde arazi değişti.
 
 ## Güncelleme nasıl yayınlanır
 
@@ -38,5 +42,6 @@ Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üre
 
 ## Sırada
 
-- Gerçek telefonlarda kare hızı ve ısınma gözlemi. Varsayılan kalite Full HD, zayıf cihazda Ayarlar'dan Performans seçilir.
-- İki oyuncuyla uzun oturum ve muhafız dövüşü denemesi.
+- Gerçek telefonlarda kare hızı ve ısınma gözlemi. Ayarlar'da kare sayacını aç. Düşükse önce görüş mesafesini, sonra görüntü kalitesini azalt.
+- Yeni bossların zorluk ayarı: canları ve hasarları `boss/data.js` ile kendi dosyalarında.
+- Arkadaşla uzun oturum denemesi.

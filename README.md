@@ -4,7 +4,7 @@
 
 ### Aynı dünyayı yandan, eğik ve içinden oyna.
 
-Topla, üret, inşa et. Sekiz dev muhafızla dövüş. Arkadaşınla aynı dünyaya bağlan.<br>
+Topla, üret, inşa et. On bir dev bossla dövüş. Arkadaşınla aynı dünyaya bağlan.<br>
 Tarayıcıda ve Android’de, ücretsiz ve reklamsız.
 
 <a href="https://www.draborneagle.com/DraBornCraft-Pixel/"><img src="docs/img/oyna.svg" height="70" alt="Tarayıcıda oyna"></a>
@@ -28,7 +28,7 @@ Dünyanın boyutlarını bir arada tutan Prizma, Kırık Taç’ta parçalandı.
 
 Mürekkep Diyarı’na açılan geçit seni 2D’ye, Eğik Adalar’a açılan geçit 2.5D’ye kilitler. Orada kurallar değişir.
 
-## Sekiz muhafız
+## Sekiz muhafız, üç kadim boss
 
 Her biyomu bir dev korur. Can çubuğu düştükçe yalnız saldırıları değil, dünyanın boyutu da değişir.
 
@@ -49,6 +49,14 @@ Her biyomu bir dev korur. Can çubuğu düştükçe yalnız saldırıları deği
 <td><img src="game/public/art/oktaron.webp" alt="Oktaron"><br><b>Oktaron, Üç Yüzlü Mimar</b><br>Her saldırısı dünyayı başka bir boyuta çevirir.</td>
 <td><img src="game/public/art/umbrax.webp" alt="Umbrax"><br><b>Umbrax, Dünya Yutan</b><br>Ağaçları ve taşları yutar, dört evrede göğü kaplar.</td>
 </tr>
+<tr>
+<td><img src="game/public/art/gulyabani.webp" alt="Gulyabani"><br><b>Gulyabani, Fenerli Dev</b><br>Eski Mezarlık’ta dolaşır. Işığı perdeye vurunca gölgesiyle dövüşürsün.</td>
+<td><img src="game/public/art/sahmeran.webp" alt="Şahmeran"><br><b>Şahmeran, Yılanların Şahı</b><br>Çölün ortasındaki gizli bahçede. Bakışı dolmadan arkanı dön.</td>
+</tr>
+<tr>
+<td><img src="game/public/art/tengiz.webp" alt="Tengiz"><br><b>Tengiz, Kırık Denizin Efendisi</b><br>Yıkık köprünün ucundaki adada. Son evrede denizi üstüne çeker.</td>
+<td>İlk sekizi biyomların ve diyarların muhafızı. Son üçü <b>kadim</b>: destan için şart değiller, ama tılsımları yalnız onlarda.</td>
+</tr>
 </table>
 
 <img src="docs/img/umbrax.webp" width="100%" alt="Umbrax arenadaki blokları kendine çekiyor">
@@ -66,11 +74,13 @@ Bir dünyaya aynı anda 8 oyuncu sığar. Bloklar, sandıklar, muhafız dövüş
 - **Yaşayan bir launcher.** Arka plan oyunun kendi dünyası. Kamp ateşinde karakterin ve çevrimiçi arkadaşların durur, logo dünyayla birlikte boyut değiştirir.
 - **Karakter yaratma.** Beden, ten, saç, göz, kıyafet, pelerin ve dört köken.
 - **3D harita.** Dünyanın kabartma maketi. Muhafızlar, geçitler, kamplar, arkadaşların ve kendi işaretlerin üstünde görünür.
-- **109 blok, 197 eşya, 100 tarif.** Aletler, zırhlar, silahlar, yemekler, iksirler, ışık ve yapı parçaları.
-- **Beş biyom ve iki ayrı diyar.** Gece, hava, canavarlar, seviye ve yetenekler.
+- **Yol gösterici.** Görev kartı sıradaki işi söyler. Yerdeki oklar, ışık sütunu ve haritadaki rota seni oraya götürür.
+- **Görüş mesafesi ayarı.** Dünya sen ilerledikçe yüklenir. Mesafeyi cihazına göre seçersin.
+- **109 blok, 206 eşya, 103 tarif.** Aletler, zırhlar, silahlar, yemekler, iksirler, ışık ve yapı parçaları.
+- **Beş biyom ve iki ayrı diyar.** Gece, hava, biyomlara özgü 27 yaratık, seviye ve yetenekler.
 - **Full HD görüntü.** Ayarlardan 2K doku paketini indirebilir, telefonuna göre kaliteyi seçebilirsin.
 
-## On üç özgün parça
+## On altı özgün parça
 
 <img src="docs/img/muzik.svg" width="100%" alt="Ana temanın notaları yükselip alçalıyor">
 
@@ -82,12 +92,13 @@ Bütün parçalar aynı ezgiyi başka bir dille söyler. Notaları [`tools/music
 | [Üç Ufuk](game/public/audio/day.mp3) · gündüz | [Ayaz Ejderi](game/public/audio/boss_vhalgrim.mp3) · [Fısıltı Kraliçesi](game/public/audio/boss_morvenna.mp3) |
 | [Yıldızların Altında](game/public/audio/night.mp3) · gece | [Kül Devi](game/public/audio/boss_ignarok.mp3) · [Sayfanın Altındaki](game/public/audio/boss_nyxaal.mp3) |
 | [Mürekkep Diyarı](game/public/audio/ink.mp3) · [Eğik Adalar](game/public/audio/isles.mp3) | [Üç Yüzlü Mimar](game/public/audio/boss_oktaron.mp3) · [Dünya Yutan](game/public/audio/boss_umbrax.mp3) |
+| | [Fenerli Dev](game/public/audio/boss_gulyabani.mp3) · [Yılanların Şahı](game/public/audio/boss_sahmeran.mp3) · [Kırık Denizin Efendisi](game/public/audio/boss_tengiz.mp3) |
 
 ## Launcher kendini günceller
 
 <img src="docs/img/guncelleme.svg" width="100%" alt="Kod gönderilir, GitHub Actions derler, yayın oluşur, Android ve web güncellenir">
 
-Bu depoya gönderilen her oyun değişikliği testlerden geçer ve yayına dönüşür. Android launcher açılışta yayını okur, **yalnız değişen paketi** indirir, SHA-256 özetini doğrular ve yeni sürüme geçer. Sıradan bir güncelleme 1,5 MB kadar. Yeni sürüm üç denemede açılmazsa launcher önceki sürüme döner.
+Bu depoya gönderilen her oyun değişikliği testlerden geçer ve yayına dönüşür. Android launcher açılışta yayını okur, **yalnız değişen paketi** indirir, SHA-256 özetini doğrular ve yeni sürüme geçer. Sıradan bir güncelleme 2 MB’ı geçmez. Yeni sürüm üç denemede açılmazsa launcher önceki sürüme döner.
 
 ## Tuşlar
 
@@ -99,6 +110,7 @@ Bu depoya gönderilen her oyun değişikliği testlerden geçer ve yayına dön�
 | `V` | Boyut değiştir | Mavi düğme | Boyut değiştir |
 | `E` · `R` · `M` | Çanta · üretim · harita | | |
 | `F` · `H` · `T` | Etkileş · hızlı iyileş · sohbet | | |
+| `N` | Görev kartındaki düğme | Görev kartı | Düğmesine dokun |
 
 ## Geliştirme
 

@@ -1,7 +1,7 @@
 // Ortak GLSL: ışık, gölge, sis, gökyüzü ve üç boyutun kesit kuralları.
 export const COMMON = /* glsl */`
 precision highp sampler2DArray; precision highp sampler2DShadow;
-uniform float uTime, uNight, uClipZ, uCut, uShadowOn, uFogFar, uRealm, uWet;
+uniform float uTime, uNight, uClipZ, uCut, uShadowOn, uFogFar, uCave, uRealm, uWet;
 uniform vec3 uSun, uSunCol, uAmb, uGround, uFocus, uMode, uCamP, uCutDir, uSkyA, uSkyB, uFogC;
 uniform vec4 uPL[8]; uniform vec3 uPLc[8];
 uniform sampler2DShadow uShadow; uniform mat4 uShadowM;
@@ -49,11 +49,13 @@ vec3 lightAt(vec3 wp, vec3 N, float sky, float blk, float ao){
   vec3 t=mix(vec3(1.5,.62,.22),vec3(1.7,1.25,.8),b)*b*1.5*mix(.6,1.,ao);
   return amb+sun+t+pointLights(wp,N)*mix(.6,1.,ao)+vec3(.018,.024,.034)*(.4+.6*ao);
 }
+// Oyuncu mağaradayken gün görmeyen yüzeylerin sisi gökyüzü renginde değil, karanlık olur.
+float fogSky=0.;
 vec3 applyFog(vec3 c, vec3 wp){
   vec3 v=wp-uFocus; float dh=length(v.xz); vec3 d=normalize(wp-uCamP);
   float f3=1.-exp(-pow(max(dh-uFogFar*.16,0.)/(uFogFar*.62),1.8)); f3*=uMode.z;
   float dz=max(uFocus.z-1.2-wp.z,0.); float f2=(1.-exp(-pow(dz/26.,1.15)))*.86*uMode.x;
-  c=mix(c,fogColor(d),clamp(f3,0.,1.)); c=mix(c,mix(uSkyB,uSkyA,.18),f2); return c;
+  c=mix(c,fogColor(d)*(1.-.93*uCave*(1.-fogSky)),clamp(f3,0.,1.)); c=mix(c,mix(uSkyB,uSkyA,.18),f2); return c;
 }
 bool sliced(vec3 wp){
   if(wp.z>uClipZ+.002) return true;

@@ -4,7 +4,7 @@ import { COMMON, SKY, LIGHT, SHADOW_V } from './shaders.js';
 const U = (v) => ({ value: v });
 /** Tüm malzemelerin paylaştığı uniform'lar. */
 export const G = {
-  uTime: U(0), uNight: U(0), uClipZ: U(1e6), uCut: U(0), uShadowOn: U(1), uFogFar: U(110), uRealm: U(0), uWet: U(0),
+  uTime: U(0), uNight: U(0), uClipZ: U(1e6), uCut: U(0), uShadowOn: U(1), uFogFar: U(110), uCave: U(0), uRealm: U(0), uWet: U(0),
   uSun: U(new THREE.Vector3(0.4, 0.8, 0.45).normalize()), uSunCol: U(new THREE.Color(2.4, 2.1, 1.7)), uAmb: U(new THREE.Color(0.5, 0.65, 0.85)), uGround: U(new THREE.Color(0.25, 0.22, 0.2)),
   uFocus: U(new THREE.Vector3()), uMode: U(new THREE.Vector3(0, 0, 1)), uCamP: U(new THREE.Vector3()), uCutDir: U(new THREE.Vector3(0, 1, 0)),
   uSkyA: U(new THREE.Color(0x3f8fd6)), uSkyB: U(new THREE.Color(0xbfe6f2)), uFogC: U(new THREE.Color(0x9fd4e8)),
@@ -49,7 +49,7 @@ void main(){
   #else
   e=max(0.,vL.y-.35)*step(1.35,max(t.r,max(t.g,t.b))+max(t.r,max(t.g,t.b))-min(t.r,min(t.g,t.b)))*.5;
   #endif
-  vec3 c=alb*lightAt(vP,N,vL.x,vL.y,vL.z);
+  vec3 c=alb*lightAt(vP,N,vL.x,vL.y,vL.z); fogSky=smoothstep(0.,.4,vL.x);
   #ifdef PBR
   vec3 V=normalize(uCamP-vP); vec3 Hh=normalize(V+uSun); float sp=pow(max(dot(N,Hh),0.),mix(90.,8.,rough))*(1.-rough)*1.6; c+=uSunCol*sp*vL.x*shadowAt(1.)*step(.6,vL.x);
   c+=alb*e*e*(2.6+.5*sin(uTime*2.+vP.x+vP.z)); if(uWet>.0){ c=mix(c,c*.78+skyBase(reflect(-V,N))*.12,uWet*vL.x*max(N.y,0.)); }
