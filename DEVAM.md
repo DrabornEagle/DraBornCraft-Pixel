@@ -4,11 +4,29 @@ Son güncelleme: 2026-12-30
 
 ## Durum
 
-- v0.3 (Android kodu değişmedi, kod 1): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik ve ses bankası, yaratıcı mod, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar.
+- v0.4 (Android kodu 2): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik ve ses bankası, yaratıcı mod, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar, bildirme, engelleme ve denetim.
 - Sunucu canlı: `https://draborncraft-pixel.draborneagle.workers.dev` (`/health` ile bakılır).
 - Android paket adı `com.draborneagle.draborncraft` (30 Aralık 2026'da `com.draborneagle.dbcpixel` yerine geçti). Varsayılan dal `claude/draborncraft`.
 - İmzalı APK `indir/` klasöründe. Oyun paketleri GitHub Releases sayfasına `Yayın` akışıyla çıkar, `manifest.json` son paketleri ve APK'yı gösterir.
 - Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker.
+
+## v0.4'te eklenenler ve yerleri
+
+- **Boss görselleri:** `game/public/art/kart/<boss>.webp` (480x270). Yeni boss eklersen kartını da ekle. Kullanan yerler: `hud.vAltarFree`, `hud.vAltar`, `hud.vCodex`, launcher'daki Muhafızlar sayfası.
+- **Panel zemini:** `ui/frames.js` içindeki `--f-tas` bazalt dokusu, renkler `ui/style.css` başında.
+- **Topluluk kuralları:** ortak formlar `game/src/ui/guven.js`. Sunucuda `flags`, `blocks`, `reports` tabloları; `terms`, `block`, `unblock`, `report`, `mod/*`, `account/erase` adresleri. Bir günde üç ayrı oyuncu bildirirse sohbet bir gün kendiliğinden kapanır. Bildirimler 90 gün sonra silinir. Kaba söz listesi `worker.js` içindeki `KOK` ve `TAM`.
+- **Denetim:** Ayarlar, "Denetçi girişi", kod. Kod Worker'ın `MOD_CODE` gizli değeridir, depoda yazmaz. Bildirimler orada incelenir: sorun yok, sohbeti 7 gün kapat, hesabı kapat, cezayı kaldır.
+- **Kurallar değişirse** `worker.js` içindeki `TERMS` ile `guven.js` ve `api.js` içindeki sürümü birlikte artır, herkes yeniden onaylar.
+- **Yasal sayfalar:** `game/public/gizlilik.html`, `kosullar.html`, `hesap-sil.html`. Türkçe ve İngilizce.
+- **Google Play derlemesi:** `play` derleme türü, `android/app/src/play/AndroidManifest.xml`. APK kurma izni ve kodu yoktur (`BuildConfig.STORE`).
+
+## Google Play
+
+- Oyun içeriği (JavaScript, görsel, ses) Play sürümünde de GitHub yayınından güncellenir. **AAB yalnız şunlarda gerekir:** `android/` klasöründeki kod, izin, simge ya da hedef Android sürümü değişince.
+- Yeni AAB: `versionCode` artır ve gönder. `Yayın` akışı imzalı paketi `google-play-aab` adıyla çalıştırma sayfasındaki Artifacts bölümüne koyar.
+- Oyun paketi yeni Android kodu isterse `tools/release.mjs` içindeki `minApk` değerini artır. Eski Play sürümü oyuncuyu Play sayfasına yollar.
+- Güncellemeyle toplanan veri, yaş uygunluğu ya da reklam durumu değişirse Play Console formlarını da güncelle.
+- Metinler, görseller ve adımlar `play/` klasöründe.
 
 ## v0.3'te eklenenler ve yerleri
 
@@ -47,10 +65,12 @@ Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üre
 
 ## Sunucu
 
-`server/worker.js` değişince `cd server && npx wrangler deploy`. Sınırlar dosyanın başında: 2000 hesap, dünya başına 8 oyuncu, oyuncu başına 5 dünya.
+`server/worker.js` değişince `cd server && npx wrangler deploy`. Gizli değerler korunur. Denetim kodunu değiştirmek için `npx wrangler secret put MOD_CODE`. Yerelde `server/.dev.vars` içine `MOD_CODE=...` yaz. Sınırlar dosyanın başında: 2000 hesap, dünya başına 8 oyuncu, oyuncu başına 5 dünya.
 
 ## Sırada
 
+- Web sitesi eski sürümde olabilir: web deposunda eşitleme akışını çalıştır, yoksa gizlilik, koşullar ve hesap silme sayfaları açılmaz.
+- Google Play'e ilk yükleme ve kapalı test.
 - Yeni sesler ve müzikler yalnız ölçümle denetlendi, kulakla dinlenmedi. Rahatsız eden olursa düzeyi `efekt.py` içindeki `LOUD` ya da `audio.js` içindeki `SM` tablosundan kıs.
 - Gerçek telefonlarda kare hızı ve ısınma gözlemi. Ayarlar'da kare sayacını aç. Düşükse önce görüş mesafesini, sonra görüntü kalitesini azalt.
 - Yeni bossların zorluk ayarı: canları ve hasarları `boss/data.js` ile kendi dosyalarında.

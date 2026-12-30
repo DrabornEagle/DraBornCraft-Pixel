@@ -1,5 +1,7 @@
 // Launcher haberleri. Yeni sürümde en üste ekle.
 export const NEWS = [
+  { t: 'v0.4: Bossların yüzünü gör', d: '30 Aralık 2026', img: 'yggrath', p: ['Boss çağırma penceresi ve Muhafızlar sayfası artık her bossun kendi görselini gösterir.', 'Yeşil zeminlerin yerini koyu bazalt taşı ve sıcak bakır çerçeveler aldı.'] },
+  { t: 'Daha güvenli çevrimiçi oyun', d: '30 Aralık 2026', img: 'camp', p: ['Rahatsız eden oyuncuyu mola menüsündeki “Oyuncular”dan ya da arkadaş listesinden bildir ve engelle.', 'Çevrimiçi oynamadan önce topluluk kurallarını bir kez onaylaman gerekiyor.'] },
   { t: 'v0.3: Yaratıcı mod', d: '30 Aralık 2026', img: 'umbrax', p: ['Ölümsüzsün, bütün eşyalar açık ve uçabilirsin. Bir sunağa dokun, on bir bosstan istediğini çağır.', 'Yeni dünya kurarken “Yaratıcı”yı seç ya da eski dünyanda mola menüsünden geç.'] },
   { t: 'Bossların artık kendi sesi var', d: '30 Aralık 2026', img: 'vhalgrim', p: ['Her boss kendi sesiyle kükrer, bağırır ve vurur. Boss müziklerine koro, büyük davullar ve yeni bir final eklendi.', 'Balta, kazma, kılıç ve adım sesleri de yenilendi. Kestiğin ağaç gıcırdayarak devrilir.'] },
   { t: 'Daha az, daha akıllı düşman', d: '30 Aralık 2026', img: 'yggrath', p: ['Düşmanlar artık sürüyle doğmaz. Aynı anda en çok ikisi saldırır, ötekiler çevrende sırasını bekler.', 'Başladığın yerdeki sunaktan da muhafızları çağırabilirsin.'] },

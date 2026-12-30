@@ -205,7 +205,9 @@ public class MainActivity extends Activity {
         public void booted() { gone = 0; work.execute(() -> { try { patcher.proven(); } catch (IOException | JSONException e) { Log.w(TAG, e); } }); }
 
         @JavascriptInterface
-        public void installApk() { task(MainActivity.this::install); }
+        public void installApk() {
+            if (BuildConfig.STORE) view(Uri.parse("https://play.google.com/store/apps/details?id=" + getPackageName())); else task(MainActivity.this::install);
+        }
     }
 
     private void task(Runnable r) { if (busy.compareAndSet(false, true)) work.execute(() -> { try { r.run(); } finally { busy.set(false); } }); }
@@ -220,7 +222,7 @@ public class MainActivity extends Activity {
         try {
             Patcher.Result r = patcher.check(BuildConfig.MANIFEST_URL, (k, v) -> tell("down", k, v));
             JSONObject a = patcher.apk();
-            if (r == Patcher.Result.APK && a != null) tell("apk", 1, a.optString("name")); else tell(r == Patcher.Result.READY ? "ready" : "ok", 1, "");
+            if (BuildConfig.STORE ? patcher.tooOld() && a != null : r == Patcher.Result.APK && a != null) tell("apk", 1, a.optString("name")); else tell(r == Patcher.Result.READY ? "ready" : "ok", 1, "");
         } catch (IOException | JSONException | RuntimeException e) {
             Log.w(TAG, "Güncelleme denetlenemedi: " + e.getMessage());
             tell("off", 0, "");
@@ -320,7 +322,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
-        if (waitInstall) { waitInstall = false; if (getPackageManager().canRequestPackageInstalls()) task(this::install); }
+        if (!BuildConfig.STORE && waitInstall) { waitInstall = false; if (getPackageManager().canRequestPackageInstalls()) task(this::install); }
     }
 
     @Override

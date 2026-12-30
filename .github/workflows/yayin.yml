@@ -61,11 +61,15 @@ jobs:
           DBC_KEY_PASSWORD: ${{ secrets.DBC_KEY_PASSWORD }}
         run: |
           export DBC_KEYSTORE="$RUNNER_TEMP/imza.jks"; echo "$DBC_KEYSTORE_B64" | base64 -d > "$DBC_KEYSTORE"
-          gradle --no-daemon testDebugUnitTest assembleRelease
+          gradle --no-daemon testDebugUnitTest assembleRelease bundlePlay
           rm -f "$DBC_KEYSTORE"
           # Yanlış anahtarla imzalanan APK yüklü uygulamaları güncelleyemez, bu yüzden yayınlanmaz.
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk | grep -q 0738a0eb73199990d067dd8c29df21fd925d03220f1d1ab667635be990d56b58 || { echo "::error::APK beklenen anahtarla imzalanmadı"; exit 1; }
           cd .. && node tools/release.mjs --apk android/app/build/outputs/apk/release/app-release.apk
+      - name: Google Play paketi
+        if: steps.apk.outputs.yap == 'true'
+        uses: actions/upload-artifact@v5
+        with: { name: google-play-aab, path: android/app/build/outputs/bundle/play/app-play.aab, retention-days: 30 }
       - name: Yayınla
         if: steps.son.outputs.yayinla == 'true'
         run: node tools/publish.mjs

@@ -169,6 +169,16 @@ public class PatcherTest {
         manifest("261231.0900", 2, 2, pack("core", CORE2, zip("index.html", "yeni")), music());
         assertEquals("oyun yeni APK istiyorsa önce APK gelir", Patcher.Result.APK, check(p));
         assertEquals(2, p.apk().getInt("code"));
+        assertTrue(p.tooOld());
+    }
+
+    @Test
+    public void yeniApkOyunGuncellemesiniDurdurmaz() throws Exception {
+        Patcher p = patcher();
+        p.start();
+        manifest("261231.0900", 1, 9, pack("core", CORE2, zip("index.html", "yeni")), music());
+        assertEquals(Patcher.Result.READY, check(p));
+        assertFalse(p.tooOld());
     }
 
     @Test

@@ -8,7 +8,7 @@ Topla, üret, inşa et. On bir dev bossla dövüş. Arkadaşınla aynı dünyaya
 Tarayıcıda ve Android’de, ücretsiz ve reklamsız.
 
 <a href="https://www.draborneagle.com/DraBornCraft-Pixel/"><img src="docs/img/oyna.svg" height="70" alt="Tarayıcıda oyna"></a>
-<a href="https://github.com/DrabornEagle/DraBornCraft-Pixel/raw/HEAD/indir/DraBornCraft-Pixel-v0.1.apk"><img src="docs/img/apk.svg" height="70" alt="Android APK indir"></a>
+<a href="https://github.com/DrabornEagle/DraBornCraft-Pixel/raw/HEAD/indir/DraBornCraft-Pixel-v0.4.apk"><img src="docs/img/apk.svg" height="70" alt="Android APK indir"></a>
 
 <img src="docs/img/serit.svg" width="100%" alt="">
 
@@ -63,7 +63,7 @@ Her biyomu bir dev korur. Can çubuğu düştükçe yalnız saldırıları deği
 
 ## Yaratıcı mod
 
-Dünyayı kurarken **Yaratıcı**’yı seç ya da mola menüsünden geç. Ölümsüz olursun, bütün eşyalar açılır, zıplamaya iki kez basınca uçarsın ve haritadan ışınlanırsın. Bir sunağa dokun, on bir bosstan istediğini çağır.
+Dünyayı kurarken **Yaratıcı**’yı seç ya da mola menüsünden geç. Ölümsüz olursun, bütün eşyalar açılır, zıplamaya iki kez basınca uçarsın ve haritadan ışınlanırsın. Bir sunağa dokun, görselinden seç ve on bir bosstan istediğini çağır.
 
 Hayatta kalma modunda da başladığın yerdeki Kırık Taç sunağından muhafızları çağırabilirsin. Umbrax yine yedi kalp ister.
 
@@ -74,6 +74,8 @@ Hayatta kalma modunda da başladığın yerdeki Kırık Taç sunağından muhaf�
 3. O oynarken adının yanında **Katıl** çıkar. Bas ve aynı dünyaya gir.
 
 Bir dünyaya aynı anda 8 oyuncu sığar. Bloklar, sandıklar, muhafız dövüşleri ve boyut geçişleri ortak yaşanır. Hesapsız oynarsan dünyaların cihazında kalır.
+
+Rahatsız eden biri olursa mola menüsünde **Oyuncular**’ı aç, bildir ve engelle. Engellediğin oyuncunun mesajlarını görmezsin, kurduğun dünyalara da giremez. Kurallar [kullanım koşullarında](https://www.draborneagle.com/DraBornCraft-Pixel/kosullar.html).
 
 ## Oyunda neler var
 
@@ -106,6 +108,8 @@ Bütün parçalar aynı ezgiyi başka bir dille söyler. Boss parçaları koro v
 
 Bu depoya gönderilen her oyun değişikliği testlerden geçer ve yayına dönüşür. Android launcher açılışta yayını okur, **yalnız değişen paketi** indirir, SHA-256 özetini doğrular ve yeni sürüme geçer. Sıradan bir güncelleme 2 MB’ı geçmez. Yeni sürüm üç denemede açılmazsa launcher önceki sürüme döner.
 
+Google Play sürümü de oyun içeriğini aynı yoldan günceller. Uygulamanın kendisini orada yalnız Play yeniler.
+
 ## Tuşlar
 
 | Bilgisayar | | Telefon | |
@@ -133,6 +137,7 @@ npm run build      # game/dist
 | `game/` | Oyun. three.js, düz JavaScript modülleri, Vite |
 | `server/` | Cloudflare Worker: hesaplar, arkadaşlar ve dünya odaları |
 | `android/` | Launcher kabuğu ve yamacı, düz Java |
+| `play/` | Google Play görselleri, metinleri ve yükleme rehberi |
 | `tools/` | Müzik motoru, simge ve görsel üreticileri, yayın paketleyicisi |
 
 Telefondan geliştirmek için GitHub uygulamasında dosyayı düzenleyip kaydetmen yeter. Ayrıntılar ve yayın adımları [DEVAM.md](DEVAM.md) dosyasında.
@@ -140,6 +145,6 @@ Telefondan geliştirmek için GitHub uygulamasında dosyayı düzenleyip kaydetm
 <div align="center">
 <img src="docs/img/serit.svg" width="100%" alt="">
 
-[Gizlilik](https://www.draborneagle.com/DraBornCraft-Pixel/gizlilik.html) · [Sorun bildir](https://github.com/DrabornEagle/DraBornCraft-Pixel/issues) · [Kullanılan açık kaynaklar](game/public/lisanslar.txt)
+[Gizlilik](https://www.draborneagle.com/DraBornCraft-Pixel/gizlilik.html) · [Kullanım koşulları](https://www.draborneagle.com/DraBornCraft-Pixel/kosullar.html) · [Hesap silme](https://www.draborneagle.com/DraBornCraft-Pixel/hesap-sil.html) · [Sorun bildir](https://github.com/DrabornEagle/DraBornCraft-Pixel/issues) · [Kullanılan açık kaynaklar](game/public/lisanslar.txt)
 
 </div>

@@ -13,9 +13,10 @@ android {
         applicationId 'com.draborneagle.draborncraft'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '0.1'
+        versionCode 2
+        versionName '0.4'
         buildConfigField 'String', 'MANIFEST_URL', '"https://github.com/DrabornEagle/DraBornCraft-Pixel/releases/latest/download/manifest.json"'
+        buildConfigField 'boolean', 'STORE', 'false'
     }
     buildFeatures { buildConfig true }
     signingConfigs {
@@ -35,6 +36,12 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.findByName('release')
+        }
+        // Google Play paketi (bundlePlay). Uygulamayı yalnız Play günceller: APK kuran kod ve izni bu derlemede yoktur.
+        play {
+            initWith release
+            matchingFallbacks = ['release']
+            buildConfigField 'boolean', 'STORE', 'true'
         }
     }
     compileOptions {

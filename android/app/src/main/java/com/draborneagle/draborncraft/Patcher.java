@@ -68,6 +68,7 @@ final class Patcher {
     private final int appCode;
     private Version active;
     private JSONObject apk;
+    private boolean old;
 
     Patcher(File root, Version bundled, int appCode) {
         this.root = root;
@@ -136,7 +137,7 @@ final class Patcher {
         JSONObject g = m.getJSONObject("game");
         JSONObject a = m.optJSONObject("apk");
         boolean newApp = a != null && a.getInt("code") > appCode;
-        synchronized (this) { apk = newApp ? a : null; }
+        synchronized (this) { apk = newApp ? a : null; old = g.optInt("minApk", 1) > appCode; }
         String build = g.getString("build");
         if (newer(build, active().build) && !build.equals(text("bad.txt")) && g.optInt("minApk", 1) <= appCode) {
             download(g, p);
@@ -146,6 +147,9 @@ final class Patcher {
     }
 
     synchronized JSONObject apk() { return apk; }
+
+    /** Yayındaki oyun, bu uygulamadan daha yenisini istiyor. */
+    synchronized boolean tooOld() { return old; }
 
     private void download(JSONObject g, Progress p) throws IOException, JSONException {
         Version v = new Version(g.getString("version"), g.getString("build"));

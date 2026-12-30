@@ -11,6 +11,6 @@ export const api = {
   },
   setToken(t) { this.token = t; if (t) ls.set('token', t); else ls.del('token'); },
   me() { return this.call('me'); },
-  register(name, password, look) { return this.call('register', { name, password, look }); }, login(name, password) { return this.call('login', { name, password }); }, recover(name, code, password) { return this.call('recover', { name, code, password }); },
+  register(name, password, look) { return this.call('register', { name, password, look, terms: 1 }); }, login(name, password) { return this.call('login', { name, password }); }, recover(name, code, password) { return this.call('recover', { name, code, password }); },
   async logout() { try { await this.call('logout', {}); } catch { /* çevrimdışı olsa da çık */ } this.setToken(null); this.data = null; },
 };
