@@ -4,11 +4,19 @@ Son güncelleme: 2026-12-30
 
 ## Durum
 
-- v0.4 (Android kodu 2): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik ve ses bankası, yaratıcı mod, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar, bildirme, engelleme ve denetim.
+- v0.5 (Android kodu 2): üç boyut geçişi, 5 biyom ve 2 diyar, 11 boss (8 muhafız, 3 kadim), 27 yaratık, 16 müzik ve ses bankası, yaratıcı mod, yol gösterici, görüş mesafesi ayarı, launcher, karakter yaratma, 3D harita, hesap ve arkadaş sistemi, ortak dünyalar, bildirme, engelleme ve denetim.
 - Sunucu canlı: `https://draborncraft-pixel.draborneagle.workers.dev` (`/health` ile bakılır).
 - Android paket adı `com.draborneagle.draborncraft` (30 Aralık 2026'da `com.draborneagle.dbcpixel` yerine geçti). Varsayılan dal `claude/draborncraft`.
 - İmzalı APK `indir/` klasöründe. Oyun paketleri GitHub Releases sayfasına `Yayın` akışıyla çıkar, `manifest.json` son paketleri ve APK'yı gösterir.
-- Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker.
+- Web sayfası `DrabornEagle_Web/DraBornCraft-Pixel/` klasöründe. O depodaki `draborncraft-pixel-web-sync.yml` akışı yayını kendisi çeker. GitHub zamanlayıcısı akışı saatlerce atladığı için site 0.1'de kalmıştı; akış artık web deposundaki diğer akışlar bitince de çalışır. Site Pages akışıyla yayınlanır, bu yaklaşık on dakika sürer.
+
+## v0.5'te eklenenler ve yerleri
+
+- **Eşya çizimleri:** `game/src/game/pix.js` küçük bir piksel çizim sınıfı, `icons.js` her eşyayı 32x32 çizer. Çanta görseli `iconURL`, eldeki 3D hâli `itemGeo`, nadirlik `rarity` (0-4). Yeni eşya eklersen çizimini `icons.js` içine koy.
+- **Tuş simgeleri ve altıgenler:** `game/src/ui/simge.js`. `uiIcon` arayüz simgeleri, `plate` altıgen zeminler (`--t-*` CSS değişkenleri).
+- **Düğmeler ve yuvalar:** `ui/frames.js` içindeki `--b-*` ve `--f-slot*`. Renk eklemek için oradaki listeye bir satır yeter.
+- **Dokunmatik tuşlar:** `game/input.js`. `face(k, url)` tuşun resmini, `cool(k, v, low)` bekleme göstergesini değiştirir.
+- **Yükleme ekranı:** `game/src/ui/yukle.js`. Diyara göre ada ve görsel `TH` tablosunda. Sayfa ilk açılırken görünen ada `game/index.html` içindeki küçük betiktir, logosunu `tools/art/acilis.py` üretir.
 
 ## v0.4'te eklenenler ve yerleri
 
@@ -49,7 +57,7 @@ Son güncelleme: 2026-12-30
 
 1. Dosyayı değiştir ve varsayılan dala gönder. Telefonda GitHub uygulaması yeter.
 2. `Yayın` akışı testleri çalıştırır, oyunu derler ve son yayındaki paketleri yeniler. Yaklaşık iki dakika sürer.
-3. Android launcher bir sonraki açılışta yalnız değişen paketi indirir. Web sitesi en geç bir sonraki eşitlemede güncellenir. Hemen istersen web deposunda Actions, "DraBornCraft Pixel web sync", "Run workflow".
+3. Android launcher bir sonraki açılışta yalnız değişen paketi indirir. Web sitesi bir sonraki eşitlemeden sonra güncellenir. Hemen istersen web deposunda Actions, "DraBornCraft Pixel web sync", "Run workflow".
 
 Yeni sürüm numarası için `game/package.json` içindeki `version` değerini artır (0.3.0 gibi). Yeni etiket ve yayın kendiliğinden açılır.
 
@@ -69,7 +77,6 @@ Bu değerler yoksa oyun güncellemeleri yine yayınlanır, yalnız yeni APK üre
 
 ## Sırada
 
-- Web sitesi eski sürümde olabilir: web deposunda eşitleme akışını çalıştır, yoksa gizlilik, koşullar ve hesap silme sayfaları açılmaz.
 - Google Play'e ilk yükleme ve kapalı test.
 - Yeni sesler ve müzikler yalnız ölçümle denetlendi, kulakla dinlenmedi. Rahatsız eden olursa düzeyi `efekt.py` içindeki `LOUD` ya da `audio.js` içindeki `SM` tablosundan kıs.
 - Gerçek telefonlarda kare hızı ve ısınma gözlemi. Ayarlar'da kare sayacını aç. Düşükse önce görüş mesafesini, sonra görüntü kalitesini azalt.

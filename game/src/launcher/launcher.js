@@ -4,7 +4,7 @@ import { ls, idb } from '../core/store.js';
 import { api } from '../net/api.js';
 import { audio } from '../audio/audio.js';
 import { face } from '../ui/doll.js';
-import { GLYPH } from '../ui/hud.js';
+import { GLYPH } from '../ui/hud.js'; import { uiImg } from '../ui/simge.js';
 import { settingsView } from '../ui/settings.js';
 import { iconURL } from '../game/icons.js';
 import { ITEMS } from '../game/items.js';
@@ -16,7 +16,6 @@ import { NEWS } from './news.js';
 import { reportForm, link, TERMS, WHY } from '../ui/guven.js';
 import { upd, appInfo, VERSION, BUILD } from './update.js';
 const hex = (c) => '#' + c.toString(16).padStart(6, '0'); const art = (k) => `./art/${k}.webp`; const MN = { d2: '2D', iso: '2.5D', d3: '3D' };
-const GEAR = '<svg viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#d6dce2" d="M7 1h2v2h2l1-1 2 2-1 1v2h2v2h-2v2l1 1-2 2-1-1H9v2H7v-2H5l-1 1-2-2 1-1V9H1V7h2V5L2 4l2-2 1 1h2z"/><path fill="#606b77" d="M3 9h2v2h6V9h2v2l1 1-2 2-1-1H9v2H7v-2H5l-1 1-2-2 1-1z"/><path fill="#191e24" d="M6 6h4v4H6z"/></svg>';
 const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 90 ? 'az önce' : s < 3600 ? `${Math.round(s / 60)} dakika önce` : s < 86400 ? `${Math.round(s / 3600)} saat önce` : `${Math.round(s / 86400)} gün önce`; };
 const html = (s) => { const d = document.createElement('span'); d.className = 'ic'; d.innerHTML = s; return d; };
 export class Launcher {
@@ -57,7 +56,7 @@ export class Launcher {
   async saveLook(l, first) { ls.set('look', l); if (this.user) { this.user.look = l; try { await api.call('look', { look: l }); } catch (e) { this.say(e.message, true); } } audio.sfx('level'); this.stage.poke(); if (first) this.lobby(); else { this.say('Karakterin kaydedildi.'); this.go('play'); } this.chip(); }
   // ---- salon ----
   async lobby() {
-    this.screen = 'lobby'; const I = (k) => h('img', { src: iconURL(ITEMS[k]), alt: '' }); this.T = [['play', 'Oyna', I('iron_sword')], ['worlds', 'Dünyalar', I('GRASS')], ['look', 'Karakter', I('iron_helm')], ['boss', 'Muhafızlar', I('heart_umbrax')], ['news', 'Haberler', I('PAPER')], ['set', 'Ayarlar', html(GEAR)]];
+    this.screen = 'lobby'; const I = (k) => h('img', { src: iconURL(ITEMS[k]), alt: '' }); this.T = [['play', 'Oyna', I('iron_sword')], ['worlds', 'Dünyalar', I('GRASS')], ['look', 'Karakter', I('iron_helm')], ['boss', 'Muhafızlar', I('heart_umbrax')], ['news', 'Haberler', I('PAPER')], ['set', 'Ayarlar', uiImg('gear')]];
     this.nav = h('nav.lx-nav', { 'aria-label': 'Launcher' }, ...this.T.map(([k, n, i]) => h('button', { 'data-k': k, onclick: () => { audio.sfx('tick'); this.go(k); } }, i, h('span', n)))); this.main = h('main.lx-main'); this.pb = h('div.lx-patch'); this.pr = h('button.lx-chip', { onclick: () => this.go('set') }); this.mount(this.logoBox('.top'), this.nav, this.pr, this.main, this.pb); this.chip(); this.patch(); await this.locals(); this.go(this.tab === 'look' ? 'play' : this.tab); clearInterval(this.poll); this.poll = setInterval(() => this.refresh(), 24000); this.refresh(true); if (this.o.msg) { this.say(this.o.msg, true); this.o.msg = null; }
   }
   /** Eski hesaplar kuralları bir kez onaylar. Onay olmadan çevrimiçi dünya açılmaz. */

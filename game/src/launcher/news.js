@@ -1,5 +1,6 @@
 // Launcher haberleri. Yeni sürümde en üste ekle.
 export const NEWS = [
+  { t: 'v0.5: Yeni düğmeler, yeni eşyalar', d: '30 Aralık 2026', img: 'sarhazar', p: ['Bütün eşyalar iki kat ayrıntıyla yeniden çizildi. Çantada nadir eşyalar kendi renginde parlar.', 'Telefondaki tuşlar altıgen oldu. Saldırı tuşu elindeki silahı gösterir, takla ve saldırı bekleme süresini üstünde sayar.', 'Dünyan açılırken artık bir ada blok blok kuruluyor.'] },
   { t: 'v0.4: Bossların yüzünü gör', d: '30 Aralık 2026', img: 'yggrath', p: ['Boss çağırma penceresi ve Muhafızlar sayfası artık her bossun kendi görselini gösterir.', 'Yeşil zeminlerin yerini koyu bazalt taşı ve sıcak bakır çerçeveler aldı.'] },
   { t: 'Daha güvenli çevrimiçi oyun', d: '30 Aralık 2026', img: 'camp', p: ['Rahatsız eden oyuncuyu mola menüsündeki “Oyuncular”dan ya da arkadaş listesinden bildir ve engelle.', 'Çevrimiçi oynamadan önce topluluk kurallarını bir kez onaylaman gerekiyor.'] },
   { t: 'v0.3: Yaratıcı mod', d: '30 Aralık 2026', img: 'umbrax', p: ['Ölümsüzsün, bütün eşyalar açık ve uçabilirsin. Bir sunağa dokun, on bir bosstan istediğini çağır.', 'Yeni dünya kurarken “Yaratıcı”yı seç ya da eski dünyanda mola menüsünden geç.'] },
